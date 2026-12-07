@@ -31,6 +31,10 @@ header a:hover{background:var(--hi)}
 #login .tabs button.on{background:var(--hi)}
 #login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #login small{color:var(--mute)}
+#login .row{display:flex;gap:10px}
+#login .row label{flex:1;min-width:0}
+#login .row .ini{flex:0 0 96px}
+#login .ini input{text-transform:uppercase;text-align:center}
 .err{color:var(--bad);min-height:1.2em;margin:0;font-size:14px}
 
 /* chat */
@@ -85,9 +89,12 @@ header a:hover{background:var(--hi)}
     <button type="button" id="tabIn" class="on">Log in</button>
     <button type="button" id="tabUp">Create account</button>
   </div>
-  <label>Name<input id="user" autocomplete="username" required maxlength="20"></label>
+  <div class="row">
+    <label>First name<input id="first" autocomplete="given-name" required maxlength="15"></label>
+    <label class="ini">Last initial<input id="last" autocomplete="off" required maxlength="1"></label>
+  </div>
   <label>Password<input id="pass" type="password" autocomplete="current-password" required minlength="6"></label>
-  <small id="hint" class="hidden">Names: 3–20 letters, numbers or _ (no spaces). Passwords: at least 6 characters. There is no "forgot password", so remember it!</small>
+  <small id="hint" class="hidden">You'll show up as your first name and last initial, like "Cooper S." Passwords: at least 6 characters. There is no "forgot password", so remember it!</small>
   <button id="go" type="submit">Log in</button>
   <p class="err" id="loginErr"></p>
 </form>
@@ -169,10 +176,14 @@ function friendly(err) {
 
 $("login").onsubmit = async e => {
   e.preventDefault();
-  const name = $("user").value.trim(), pass = $("pass").value;
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return $("loginErr").textContent = "Names are 3–20 letters, numbers or _ (no spaces).";
+  let first = $("first").value.trim(), last = $("last").value.trim().toUpperCase();
+  const pass = $("pass").value;
+  if (!/^[A-Za-z]{2,15}$/.test(first)) return $("loginErr").textContent = "First name: 2–15 letters, no spaces.";
+  if (!/^[A-Z]$/.test(last)) return $("loginErr").textContent = "Last initial: one letter.";
   if (pass.length < 6) return $("loginErr").textContent = "Passwords need at least 6 characters.";
-  const email = name.toLowerCase() + "@" + EMAIL_DOMAIN;
+  first = first[0].toUpperCase() + first.slice(1);
+  const name = first + " " + last + ".";                                   // shown in chat: "Cooper S."
+  const email = (first + "." + last).toLowerCase() + EMAIL_DOMAIN;   // hidden login id
   $("go").disabled = true; $("loginErr").textContent = "";
   const res = mode === "in"
     ? await sb.auth.signInWithPassword({ email, password: pass })
@@ -212,7 +223,7 @@ async function start(user) {
     .subscribe();
 
   show($("login"), false); show($("app"), true); show($("logout"), true);
-  $("who").textContent = "@" + me.username + (me.is_admin ? " (admin)" : "");
+  $("who").textContent = me.username + (me.is_admin ? " (admin)" : "");
   render();
   $("text").focus();
 }
@@ -278,7 +289,7 @@ function render() {
   [...latest.entries()].sort((a, b) => b[1].id - a[1].id).forEach(([id, last]) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "conv" + (id === current ? " on" : ""); b.dataset.id = id;
-    b.textContent = "@" + nameOf(id) + ((people.get(id) || {}).banned ? " (banned)" : "");
+    b.textContent = nameOf(id) + ((people.get(id) || {}).banned ? " (banned)" : "");
     setDot(b, id !== current && last.sender && last.sender !== me.id && last.id > (seen[id] || 0));
     list.appendChild(b);
   });
@@ -292,15 +303,15 @@ function render() {
   box.textContent = "";
   if (!shown.length) {
     const p = document.createElement("p"); p.className = "empty";
-    p.textContent = current ? "No messages yet. Say hi to @" + nameOf(current) + "! Only the two of you can see this chat." : "No messages yet. Say something!";
+    p.textContent = current ? "No messages yet. Say hi to " + nameOf(current) + "! Only the two of you can see this chat." : "No messages yet. Say something!";
     box.appendChild(p);
   }
   shown.forEach(m => box.appendChild(drawMsg(m)));
   if (nearBottom || shown.length && shown[shown.length - 1].sender === me.id) box.scrollTop = box.scrollHeight;
   if (shown.length) markSeen(current || "everyone", shown[shown.length - 1].id);
 
-  $("convTitle").textContent = current ? "Private chat with @" + nameOf(current) : "Everyone";
-  $("text").placeholder = current ? "Message @" + nameOf(current) + "…" : "Message everyone…";
+  $("convTitle").textContent = current ? "Private chat with " + nameOf(current) : "Everyone";
+  $("text").placeholder = current ? "Message " + nameOf(current) + "…" : "Message everyone…";
   const banned = me.banned;
   $("text").disabled = banned; $("send").querySelector("button").disabled = banned;
   if (banned) $("note").textContent = "You were banned by an admin, so you can't send messages.";
@@ -319,7 +330,7 @@ function drawMsg(m) {
   const name = document.createElement("button"); name.type = "button";
   name.className = "name" + (who.is_admin ? " admin" : "") + (m.sender !== me.id ? " click" : "");
   name.textContent = who.username || "someone";
-  if (m.sender !== me.id) { name.title = "Private chat with @" + who.username; name.onclick = () => openConv(m.sender); }
+  if (m.sender !== me.id) { name.title = "Private chat with " + who.username; name.onclick = () => openConv(m.sender); }
   const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.created_at);
   const tools = document.createElement("span"); tools.className = "tools";
   if (m.sender === me.id || (me.is_admin && m.recipient === null)) tools.appendChild(tool("Delete", () => del(m.id)));
@@ -337,8 +348,9 @@ $("side").addEventListener("click", e => { const c = e.target.closest(".conv"); 
 
 $("newDm").onsubmit = e => {
   e.preventDefault();
-  const n = $("dmName").value.trim().toLowerCase();
-  const p = [...people.values()].find(x => x.username.toLowerCase() === n);
+  const squash = s => s.toLowerCase().replace(/[^a-z]/g, "");   // "cooper s" matches "Cooper S."
+  const n = squash($("dmName").value);
+  const p = [...people.values()].find(x => squash(x.username) === n);
   if (!p) return $("note").textContent = "No one is called \"" + $("dmName").value.trim() + "\".";
   if (p.id === me.id) return $("note").textContent = "That's you!";
   $("dmName").value = ""; openConv(p.id);
@@ -361,7 +373,7 @@ async function del(id) {
   msgs.delete(id); render();
 }
 async function ban(id, on) {
-  if (!confirm((on ? "Ban" : "Unban") + " @" + nameOf(id) + "?")) return;
+  if (!confirm((on ? "Ban" : "Unban") + " " + nameOf(id) + "?")) return;
   const { error } = await sb.rpc("set_ban", { target: id, ban: on });
   if (error) return $("note").textContent = friendly(error);
   people.set(id, { ...people.get(id), banned: on }); render();

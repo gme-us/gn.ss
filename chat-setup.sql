@@ -17,7 +17,7 @@ delete from auth.users where email like '%@gme-io.github.io';
 -- ========== PROFILES (one per account) ==========
 create table public.profiles (
   id         uuid primary key references auth.users on delete cascade,
-  username   text not null check (username ~ '^[A-Za-z0-9_]{3,20}$'),
+  username   text not null check (username ~ '^[A-Z][A-Za-z]{1,14} [A-Z]\.$'),  -- like "Cooper S."
   is_admin   boolean not null default false,
   banned     boolean not null default false,
   created_at timestamptz not null default now()
