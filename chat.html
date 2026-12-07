@@ -22,6 +22,16 @@ header a{text-decoration:none;color:var(--fg);padding:8px 14px;border:1px solid 
 header a:hover{background:var(--hi)}
 #who{color:var(--mute);font-size:14px}
 .hidden{display:none!important}
+#bell.on{background:var(--hi)}
+dialog{width:min(460px,calc(100% - 32px));padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:19px}
+.dh button{background:none;border:0;font-size:26px;line-height:1;padding:0 4px}
+#soonList{margin:0;padding:14px 18px 18px 38px}
+#soonList li{margin:8px 0}
+#soonList small{display:block;color:var(--mute)}
+@media(max-width:700px){header h1{font-size:17px}header{flex-wrap:wrap}}
 
 /* login */
 #login{margin:auto;width:min(380px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
@@ -61,7 +71,7 @@ header a:hover{background:var(--hi)}
 .m .tools{margin-left:auto;display:flex;gap:6px;visibility:hidden}
 .m:hover .tools{visibility:visible}
 .m .tools button{padding:2px 8px;font-size:12px}
-.m .tools button:hover{background:var(--bad)}
+.m .tools button.danger:hover{background:var(--bad)}
 .m .body{white-space:pre-wrap}
 .empty{color:var(--mute);margin:auto;text-align:center}
 #send{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
@@ -79,6 +89,8 @@ header a:hover{background:var(--hi)}
 <header>
   <h1>GN.SS Chat</h1>
   <span id="who"></span>
+  <button id="bell" type="button" class="hidden" title="Get notified about private messages and when someone says your name">🔔 Notifications</button>
+  <button id="soonBtn" type="button">Coming soon</button>
   <button id="logout" type="button" class="hidden">Log out</button>
   <a href="./">Games</a>
 </header>
@@ -121,6 +133,11 @@ header a:hover{background:var(--hi)}
   </section>
 </div>
 
+<dialog id="soon" aria-labelledby="soonT">
+  <div class="dh"><h2 id="soonT">Coming soon</h2><button id="soonX" type="button" aria-label="Close">&times;</button></div>
+  <ul id="soonList"></ul>
+</dialog>
+
 <p id="setup" class="empty hidden">The chat isn't connected yet. Paste the Supabase URL and key into chat.html.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -135,8 +152,22 @@ const SUPABASE_KEY = "sb_publishable_L0gQE6aWeNtUSg-06m--fg_V6l5sh3A";
 // No email is ever sent. The domain must be a real one, so it's our own site.
 const EMAIL_DOMAIN = "gme-io.github.io";
 
+// ===== COMING SOON LIST =====
+// Add ideas here (title + short description). Remove them once they're built.
+const COMING_SOON = [
+  { title: "Group chats", text: "Make a chat with a few friends and give it a name, with notifications for it too." }
+];
+
 const $ = id => document.getElementById(id);
 const show = (el, on) => el.classList.toggle("hidden", !on);
+
+$("soonList").replaceChildren(...COMING_SOON.map(i => {
+  const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("small");
+  b.textContent = i.title; s.textContent = i.text; li.append(b, s); return li;
+}));
+$("soonBtn").onclick = () => $("soon").showModal();
+$("soonX").onclick = () => $("soon").close();
+$("soon").addEventListener("click", e => { if (e.target === $("soon")) $("soon").close(); });
 
 if (SUPABASE_URL.includes("PASTE") || typeof supabase === "undefined") {
   show($("setup"), true);
@@ -171,7 +202,6 @@ function friendly(err) {
   if (/already registered|already exists|duplicate|unique/i.test(t)) return "That name is taken.";
   if (/database error saving new user/i.test(t)) return "That name is taken or not allowed.";
   if (/email/i.test(t)) return "Couldn't make that account (" + t.replace(/"[^"]*@[^"]*"/, "").trim() + "). Tell Cooper!";
-  if (/rate limit/i.test(t)) return "Too many tries. Wait a bit and try again.";
   return t;
 }
 
@@ -195,7 +225,54 @@ $("login").onsubmit = async e => {
   $("pass").value = "";
 };
 
-$("logout").onclick = () => sb.auth.signOut();
+$("logout").onclick = async () => { await pushOff(); sb.auth.signOut(); };
+
+// ---------- notifications (work even when the tab is closed) ----------
+// Public half of the push key pair. The private half is a Supabase secret.
+const VAPID_PUBLIC_KEY = "BGw-YP7IltpI58GIH2mpNxUYS-DOPiRhSxMQ91dX9gLbGViTNwaUXW7uABqiZF-mU-sy_mjQWIVXCmY5atrp44w";
+const pushOK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64 = s => Uint8Array.from(atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const getSub = async () => { const r = await navigator.serviceWorker.getRegistration(); return r && r.pushManager.getSubscription(); };
+
+async function pushState() {
+  if (!pushOK) return;
+  const sub = Notification.permission === "granted" && await getSub();
+  if (sub) await saveSub(sub);    // keep the database up to date for this browser
+  $("bell").classList.toggle("on", !!sub);
+  $("bell").textContent = sub ? "🔔 Notifications on" : "🔔 Notifications";
+}
+async function saveSub(sub) {
+  const j = sub.toJSON();
+  return sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+}
+async function pushOn() {
+  if (await Notification.requestPermission() !== "granted")
+    return $("note").textContent = "Notifications are blocked. Click the lock icon next to the address bar and allow them.";
+  const reg = await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC_KEY) });
+  const { error } = await saveSub(sub);
+  if (error) return $("note").textContent = "Couldn't turn on notifications: " + friendly(error);
+  $("note").textContent = "Notifications on! You'll get one for private messages and when someone says your name.";
+}
+async function pushOff() {
+  if (!pushOK) return;
+  const sub = await getSub();
+  if (!sub) return;
+  await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  await sub.unsubscribe();
+}
+$("bell").onclick = async () => {
+  $("bell").disabled = true;
+  try { (await getSub()) ? (await pushOff(), $("note").textContent = "Notifications off.") : await pushOn(); }
+  catch (e) { $("note").textContent = "Couldn't change notifications: " + e.message; }
+  $("bell").disabled = false;
+  pushState();
+};
+// Clicking a notification while the chat is already open jumps to that chat.
+if (pushOK) navigator.serviceWorker.addEventListener("message", e => {
+  if (e.data && e.data.open && me) openConv(new URL(e.data.open).searchParams.get("c") || "");
+});
 
 sb.auth.onAuthStateChange((event, session) => {
   // Run outside the callback so Supabase isn't blocked while we load.
@@ -223,9 +300,12 @@ async function start(user) {
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, onProfile)
     .subscribe();
 
-  show($("login"), false); show($("app"), true); show($("logout"), true);
+  show($("login"), false); show($("app"), true); show($("logout"), true); show($("bell"), pushOK);
   $("who").textContent = me.username + (me.is_admin ? " (admin)" : "");
+  const c = new URLSearchParams(location.search).get("c");   // opened from a notification
+  if (c && people.has(c) && c !== me.id) current = c;
   render();
+  pushState();
   $("text").focus();
 }
 
@@ -235,7 +315,7 @@ function stop() {
   showLogin("");
 }
 function showLogin(err) {
-  show($("app"), false); show($("logout"), false); show($("login"), true);
+  show($("app"), false); show($("logout"), false); show($("bell"), false); show($("login"), true);
   $("who").textContent = ""; $("loginErr").textContent = err || "";
 }
 
@@ -334,14 +414,15 @@ function drawMsg(m) {
   if (m.sender !== me.id) { name.title = "Private chat with " + who.username; name.onclick = () => openConv(m.sender); }
   const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.created_at);
   const tools = document.createElement("span"); tools.className = "tools";
-  if (m.sender === me.id || (me.is_admin && m.recipient === null)) tools.appendChild(tool("Delete", () => del(m.id)));
+  if (m.recipient === null && m.sender !== me.id) tools.appendChild(tool("💬 Message", () => openConv(m.sender)));
+  if (m.sender === me.id || (me.is_admin && m.recipient === null)) tools.appendChild(tool("Delete", () => del(m.id), "danger"));
   if (me.is_admin && m.sender !== me.id && !who.is_admin)
-    tools.appendChild(tool(who.banned ? "Unban" : "Ban", () => ban(m.sender, !who.banned)));
+    tools.appendChild(tool(who.banned ? "Unban" : "Ban", () => ban(m.sender, !who.banned), "danger"));
   const body = document.createElement("div"); body.className = "body"; body.textContent = m.body;
   top.append(name, time, tools); row.append(top, body);
   return row;
 }
-function tool(label, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; return b; }
+function tool(label, fn, cls) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; if (cls) b.className = cls; return b; }
 
 // ---------- actions ----------
 function openConv(id) { current = id; $("note").textContent = ""; render(); $("text").focus(); }

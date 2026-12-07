@@ -5,6 +5,8 @@
 
 -- ========== CLEAN SLATE (removes anything from an earlier run) ==========
 drop trigger if exists on_auth_user_created on auth.users;
+drop table if exists public.push_subscriptions cascade;   -- from chat-push.sql (re-run that after this)
+drop function if exists public.notify_push() cascade;
 drop table if exists public.messages cascade;
 drop table if exists public.profiles cascade;
 drop function if exists public.handle_new_user() cascade;
