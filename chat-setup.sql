@@ -1,6 +1,18 @@
 -- GN.SS Chat: Supabase database setup
 -- Paste this whole file into Supabase > SQL Editor > New query, then click Run.
--- Safe to run once on a fresh project.
+-- Safe to run again: it first wipes the chat's own tables and starts fresh.
+-- WARNING: running it again deletes every chat account's profile and every message.
+
+-- ========== CLEAN SLATE (removes anything from an earlier run) ==========
+drop trigger if exists on_auth_user_created on auth.users;
+drop table if exists public.messages cascade;
+drop table if exists public.profiles cascade;
+drop function if exists public.handle_new_user() cascade;
+drop function if exists public.is_admin() cascade;
+drop function if exists public.is_banned() cascade;
+drop function if exists public.set_ban(uuid, boolean) cascade;
+drop function if exists public.slow_down() cascade;
+delete from auth.users where email like '%@gnss-chat.app';
 
 -- ========== PROFILES (one per account) ==========
 create table public.profiles (
