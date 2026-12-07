@@ -183,7 +183,7 @@ $("login").onsubmit = async e => {
   if (pass.length < 6) return $("loginErr").textContent = "Passwords need at least 6 characters.";
   first = first[0].toUpperCase() + first.slice(1);
   const name = first + " " + last + ".";                                   // shown in chat: "Cooper S."
-  const email = (first + "." + last).toLowerCase() + EMAIL_DOMAIN;   // hidden login id
+  const email = (first + "." + last).toLowerCase() + "@" + EMAIL_DOMAIN;   // hidden login id
   $("go").disabled = true; $("loginErr").textContent = "";
   const res = mode === "in"
     ? await sb.auth.signInWithPassword({ email, password: pass })
