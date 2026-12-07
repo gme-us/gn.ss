@@ -166,6 +166,7 @@ $("tabUp").onclick = () => setMode("up");
 
 function friendly(err) {
   const t = (err && err.message) || String(err);
+  if (/rate limit/i.test(t)) return "Too many tries. Wait a bit and try again.";
   if (/invalid login/i.test(t)) return "Wrong name or password.";
   if (/already registered|already exists|duplicate|unique/i.test(t)) return "That name is taken.";
   if (/database error saving new user/i.test(t)) return "That name is taken or not allowed.";
