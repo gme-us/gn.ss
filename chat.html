@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox</title>
+<link rel="icon" href="favicon.ico">
+<script>(function(){function f(){try{if(document.title!=="Inbox")document.title="Inbox"}catch(e){}}f();setInterval(f,300)})()</script>
+<style>
+:root{--bg:#0f1220;--card:#1b2036;--hi:#4f7cff;--fg:#e8ebf7;--line:#333a5c;--mute:#9aa3c7;--bad:#ff5a5f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column}
+a{color:var(--hi)}
+button,input{font:inherit;color:var(--fg)}
+button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{background:var(--hi)}
+button:disabled{opacity:.5;cursor:default;background:var(--card)}
+input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-width:0}
+input:focus{outline:2px solid var(--hi);outline-offset:-1px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0;font-size:20px;flex:1}
+header a{text-decoration:none;color:var(--fg);padding:8px 14px;border:1px solid var(--line);border-radius:10px}
+header a:hover{background:var(--hi)}
+#who{color:var(--mute);font-size:14px}
+.hidden{display:none!important}
+
+/* login */
+#login{margin:auto;width:min(380px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
+#login h2{margin:0}
+#login .tabs{display:flex;gap:8px}
+#login .tabs button{flex:1}
+#login .tabs button.on{background:var(--hi)}
+#login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#login small{color:var(--mute)}
+.err{color:var(--bad);min-height:1.2em;margin:0;font-size:14px}
+
+/* chat */
+#app{flex:1;display:grid;grid-template-columns:240px 1fr;min-height:0}
+#side{border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
+#side h3{margin:14px 6px 4px;font-size:12px;letter-spacing:.06em;color:var(--mute)}
+.conv{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:9px 10px}
+.conv.on{background:var(--hi)}
+.conv .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:auto}
+#newDm{display:flex;gap:6px;margin-top:6px}
+#newDm input{flex:1;padding:7px 9px;font-size:14px}
+#newDm button{padding:7px 10px;font-size:14px}
+#main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#convTitle{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:17px}
+#msgs{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.m{padding:6px 8px;border-radius:8px;overflow-wrap:anywhere}
+.m:hover{background:var(--card)}
+.m .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.m .name{font-weight:700;background:none;border:0;padding:0;color:var(--fg)}
+.m .name.click{cursor:pointer}
+.m .name.click:hover{color:var(--hi);background:none}
+.m .name.admin::after{content:" ★";color:#ffcc4d}
+.m .time{font-size:12px;color:var(--mute)}
+.m .tools{margin-left:auto;display:flex;gap:6px;visibility:hidden}
+.m:hover .tools{visibility:visible}
+.m .tools button{padding:2px 8px;font-size:12px}
+.m .tools button:hover{background:var(--bad)}
+.m .body{white-space:pre-wrap}
+.empty{color:var(--mute);margin:auto;text-align:center}
+#send{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#send input{flex:1}
+#note{margin:0 16px 10px}
+@media(max-width:700px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;max-height:30vh;padding:6px}
+  #side h3{width:100%;margin:6px 4px 2px}
+  .conv{width:auto}
+  #newDm{width:100%}
+  .m .tools{visibility:visible}
+}
+</style></head><body>
+<header>
+  <h1>GN.SS Chat</h1>
+  <span id="who"></span>
+  <button id="logout" type="button" class="hidden">Log out</button>
+  <a href="./">Games</a>
+</header>
+
+<form id="login" class="hidden" autocomplete="on">
+  <h2 id="loginTitle">Log in</h2>
+  <div class="tabs">
+    <button type="button" id="tabIn" class="on">Log in</button>
+    <button type="button" id="tabUp">Create account</button>
+  </div>
+  <label>Username<input id="user" autocomplete="username" required maxlength="20"></label>
+  <label>Password<input id="pass" type="password" autocomplete="current-password" required minlength="6"></label>
+  <small id="hint" class="hidden">Usernames: 3–20 letters, numbers or _. Passwords: at least 6 characters. There is no "forgot password", so remember it!</small>
+  <button id="go" type="submit">Log in</button>
+  <p class="err" id="loginErr"></p>
+</form>
+
+<div id="app" class="hidden">
+  <nav id="side" aria-label="Chats">
+    <button class="conv" type="button" data-id="">💬 Everyone</button>
+    <h3>PRIVATE CHATS</h3>
+    <div id="dmList"></div>
+    <form id="newDm">
+      <input id="dmName" list="names" placeholder="Username…" aria-label="Start a private chat with">
+      <button type="submit">Chat</button>
+      <datalist id="names"></datalist>
+    </form>
+  </nav>
+  <section id="main">
+    <h2 id="convTitle">Everyone</h2>
+    <div id="msgs" aria-live="polite"></div>
+    <form id="send">
+      <input id="text" maxlength="500" placeholder="Message everyone…" aria-label="Message" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+    <p class="err" id="note"></p>
+  </section>
+</div>
+
+<p id="setup" class="empty hidden">The chat isn't connected yet. Paste the Supabase URL and key into chat.html.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== SUPABASE SETUP VALUES =====
+   Supabase > Project Settings > API (or "Connect"). Paste the Project URL and the
+   anon / publishable key. These are meant to be public; the database rules in
+   chat-setup.sql are what keep things safe. NEVER paste the service_role / secret key here. */
+const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_ANON_KEY_HERE";
+// Usernames are turned into fake emails behind the scenes (Supabase logs in by email).
+const EMAIL_DOMAIN = "gnss-chat.app";
+
+const $ = id => document.getElementById(id);
+const show = (el, on) => el.classList.toggle("hidden", !on);
+
+if (SUPABASE_URL.includes("PASTE") || typeof supabase === "undefined") {
+  show($("setup"), true);
+  throw new Error("Supabase not configured");
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let me = null;               // my profile
+const people = new Map();    // id -> profile
+const msgs = new Map();      // id -> message
+let current = "";            // "" = Everyone, otherwise the other person's id
+let channel = null;
+
+// ---------- login / sign up ----------
+let mode = "in";
+function setMode(m) {
+  mode = m;
+  $("tabIn").classList.toggle("on", m === "in");
+  $("tabUp").classList.toggle("on", m === "up");
+  $("loginTitle").textContent = $("go").textContent = m === "in" ? "Log in" : "Create account";
+  $("pass").autocomplete = m === "in" ? "current-password" : "new-password";
+  show($("hint"), m === "up");
+  $("loginErr").textContent = "";
+}
+$("tabIn").onclick = () => setMode("in");
+$("tabUp").onclick = () => setMode("up");
+
+function friendly(err) {
+  const t = (err && err.message) || String(err);
+  if (/invalid login/i.test(t)) return "Wrong username or password.";
+  if (/already registered|already exists|duplicate|unique/i.test(t)) return "That username is taken.";
+  if (/database error saving new user/i.test(t)) return "That username is taken or not allowed.";
+  if (/rate limit/i.test(t)) return "Too many tries. Wait a bit and try again.";
+  return t;
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("user").value.trim(), pass = $("pass").value;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return $("loginErr").textContent = "Usernames are 3–20 letters, numbers or _.";
+  if (pass.length < 6) return $("loginErr").textContent = "Passwords need at least 6 characters.";
+  const email = name.toLowerCase() + "@" + EMAIL_DOMAIN;
+  $("go").disabled = true; $("loginErr").textContent = "";
+  const res = mode === "in"
+    ? await sb.auth.signInWithPassword({ email, password: pass })
+    : await sb.auth.signUp({ email, password: pass, options: { data: { username: name } } });
+  $("go").disabled = false;
+  if (res.error) return $("loginErr").textContent = friendly(res.error);
+  if (!res.data.session) return $("loginErr").textContent = "Account made, but email confirmation is on. Turn off \"Confirm email\" in Supabase.";
+  $("pass").value = "";
+};
+
+$("logout").onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((event, session) => {
+  // Run outside the callback so Supabase isn't blocked while we load.
+  setTimeout(() => session ? start(session.user) : stop(), 0);
+});
+
+// ---------- loading ----------
+async function start(user) {
+  if (me && me.id === user.id) return;
+  const { data: profs, error } = await sb.from("profiles").select("*");
+  if (error) return showLogin(friendly(error));
+  people.clear(); profs.forEach(p => people.set(p.id, p));
+  me = people.get(user.id);
+  if (!me) return showLogin("Your profile is missing. Try making the account again.");
+
+  const [g, d] = await Promise.all([
+    sb.from("messages").select("*").is("recipient", null).order("id", { ascending: false }).limit(200),
+    sb.from("messages").select("*").not("recipient", "is", null).order("id", { ascending: false }).limit(1000)
+  ]);
+  msgs.clear();
+  [...(g.data || []), ...(d.data || [])].forEach(m => msgs.set(m.id, m));
+
+  channel = sb.channel("chat")
+    .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, onMsg)
+    .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, onProfile)
+    .subscribe();
+
+  show($("login"), false); show($("app"), true); show($("logout"), true);
+  $("who").textContent = "@" + me.username + (me.is_admin ? " (admin)" : "");
+  render();
+  $("text").focus();
+}
+
+function stop() {
+  if (channel) sb.removeChannel(channel);
+  channel = null; me = null; msgs.clear(); people.clear(); current = "";
+  showLogin("");
+}
+function showLogin(err) {
+  show($("app"), false); show($("logout"), false); show($("login"), true);
+  $("who").textContent = ""; $("loginErr").textContent = err || "";
+}
+
+async function onMsg(p) {
+  if (p.eventType === "DELETE") msgs.delete(p.old.id);
+  else {
+    const m = p.new;
+    if (!people.has(m.sender)) await reloadPeople();
+    msgs.set(m.id, m);
+  }
+  render();
+}
+async function onProfile(p) {
+  if (p.new && p.new.id) people.set(p.new.id, p.new);
+  if (p.new && me && p.new.id === me.id) me = p.new;
+  render();
+}
+async function reloadPeople() {
+  const { data } = await sb.from("profiles").select("*");
+  (data || []).forEach(p => people.set(p.id, p));
+}
+
+// ---------- unread tracking (saved in this browser) ----------
+const SEEN = "gnss-chat-seen";
+function seenMap() { try { return JSON.parse(localStorage.getItem(SEEN)) || {}; } catch (e) { return {}; } }
+function markSeen(key, id) { const s = seenMap(); if ((s[key] || 0) < id) { s[key] = id; try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (e) {} } }
+
+// ---------- drawing ----------
+const other = m => m.recipient === null ? "" : (m.sender === me.id ? m.recipient : m.sender);
+const nameOf = id => (people.get(id) || {}).username || "someone";
+const fmtTime = t => {
+  const d = new Date(t), today = new Date().toDateString() === d.toDateString();
+  return today ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+               : d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+};
+
+function render() {
+  if (!me) return;
+  const all = [...msgs.values()].sort((a, b) => a.id - b.id);
+  const seen = seenMap();
+
+  // Sidebar: Everyone + private chats, newest first
+  const latest = new Map();
+  all.forEach(m => { if (m.recipient !== null) latest.set(other(m), m); });
+  const groupLast = all.filter(m => m.recipient === null).pop();
+  const everyone = document.querySelector('.conv[data-id=""]');
+  everyone.classList.toggle("on", current === "");
+  setDot(everyone, current !== "" && groupLast && groupLast.sender !== me.id && groupLast.id > (seen.everyone || 0));
+
+  if (current && !latest.has(current)) latest.set(current, { id: Infinity });
+  const list = $("dmList"); list.textContent = "";
+  [...latest.entries()].sort((a, b) => b[1].id - a[1].id).forEach(([id, last]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "conv" + (id === current ? " on" : ""); b.dataset.id = id;
+    b.textContent = "@" + nameOf(id) + ((people.get(id) || {}).banned ? " (banned)" : "");
+    setDot(b, id !== current && last.sender && last.sender !== me.id && last.id > (seen[id] || 0));
+    list.appendChild(b);
+  });
+
+  const dl = $("names"); dl.textContent = "";
+  [...people.values()].filter(p => p.id !== me.id).forEach(p => { const o = document.createElement("option"); o.value = p.username; dl.appendChild(o); });
+
+  // Messages
+  const box = $("msgs"), nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const shown = all.filter(m => other(m) === current);
+  box.textContent = "";
+  if (!shown.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = current ? "No messages yet. Say hi to @" + nameOf(current) + "! Only the two of you can see this chat." : "No messages yet. Say something!";
+    box.appendChild(p);
+  }
+  shown.forEach(m => box.appendChild(drawMsg(m)));
+  if (nearBottom || shown.length && shown[shown.length - 1].sender === me.id) box.scrollTop = box.scrollHeight;
+  if (shown.length) markSeen(current || "everyone", shown[shown.length - 1].id);
+
+  $("convTitle").textContent = current ? "Private chat with @" + nameOf(current) : "Everyone";
+  $("text").placeholder = current ? "Message @" + nameOf(current) + "…" : "Message everyone…";
+  const banned = me.banned;
+  $("text").disabled = banned; $("send").querySelector("button").disabled = banned;
+  if (banned) $("note").textContent = "You were banned by an admin, so you can't send messages.";
+}
+
+function setDot(el, on) {
+  const d = el.querySelector(".dot");
+  if (on && !d) { const s = document.createElement("span"); s.className = "dot"; s.title = "New messages"; el.appendChild(s); }
+  if (!on && d) d.remove();
+}
+
+function drawMsg(m) {
+  const who = people.get(m.sender) || {};
+  const row = document.createElement("div"); row.className = "m";
+  const top = document.createElement("div"); top.className = "top";
+  const name = document.createElement("button"); name.type = "button";
+  name.className = "name" + (who.is_admin ? " admin" : "") + (m.sender !== me.id ? " click" : "");
+  name.textContent = who.username || "someone";
+  if (m.sender !== me.id) { name.title = "Private chat with @" + who.username; name.onclick = () => openConv(m.sender); }
+  const time = document.createElement("span"); time.className = "time"; time.textContent = fmtTime(m.created_at);
+  const tools = document.createElement("span"); tools.className = "tools";
+  if (m.sender === me.id || (me.is_admin && m.recipient === null)) tools.appendChild(tool("Delete", () => del(m.id)));
+  if (me.is_admin && m.sender !== me.id && !who.is_admin)
+    tools.appendChild(tool(who.banned ? "Unban" : "Ban", () => ban(m.sender, !who.banned)));
+  const body = document.createElement("div"); body.className = "body"; body.textContent = m.body;
+  top.append(name, time, tools); row.append(top, body);
+  return row;
+}
+function tool(label, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; return b; }
+
+// ---------- actions ----------
+function openConv(id) { current = id; $("note").textContent = ""; render(); $("text").focus(); }
+$("side").addEventListener("click", e => { const c = e.target.closest(".conv"); if (c) openConv(c.dataset.id); });
+
+$("newDm").onsubmit = e => {
+  e.preventDefault();
+  const n = $("dmName").value.trim().toLowerCase();
+  const p = [...people.values()].find(x => x.username.toLowerCase() === n);
+  if (!p) return $("note").textContent = "No one is called \"" + $("dmName").value.trim() + "\".";
+  if (p.id === me.id) return $("note").textContent = "That's you!";
+  $("dmName").value = ""; openConv(p.id);
+};
+
+$("send").onsubmit = async e => {
+  e.preventDefault();
+  const body = $("text").value.trim();
+  if (!body) return;
+  $("text").value = ""; $("note").textContent = "";
+  const { data, error } = await sb.from("messages").insert({ body, recipient: current || null }).select().single();
+  if (error) { $("text").value = body; return $("note").textContent = friendly(error); }
+  msgs.set(data.id, data); render();
+};
+
+async function del(id) {
+  if (!confirm("Delete this message?")) return;
+  const { error } = await sb.from("messages").delete().eq("id", id);
+  if (error) return $("note").textContent = friendly(error);
+  msgs.delete(id); render();
+}
+async function ban(id, on) {
+  if (!confirm((on ? "Ban" : "Unban") + " @" + nameOf(id) + "?")) return;
+  const { error } = await sb.rpc("set_ban", { target: id, ban: on });
+  if (error) return $("note").textContent = friendly(error);
+  people.set(id, { ...people.get(id), banned: on }); render();
+}
+</script>
+</body></html>
