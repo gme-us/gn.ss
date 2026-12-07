@@ -85,9 +85,9 @@ header a:hover{background:var(--hi)}
     <button type="button" id="tabIn" class="on">Log in</button>
     <button type="button" id="tabUp">Create account</button>
   </div>
-  <label>Username<input id="user" autocomplete="username" required maxlength="20"></label>
+  <label>Name<input id="user" autocomplete="username" required maxlength="20"></label>
   <label>Password<input id="pass" type="password" autocomplete="current-password" required minlength="6"></label>
-  <small id="hint" class="hidden">Usernames: 3–20 letters, numbers or _. Passwords: at least 6 characters. There is no "forgot password", so remember it!</small>
+  <small id="hint" class="hidden">Names: 3–20 letters, numbers or _ (no spaces). Passwords: at least 6 characters. There is no "forgot password", so remember it!</small>
   <button id="go" type="submit">Log in</button>
   <p class="err" id="loginErr"></p>
 </form>
@@ -98,7 +98,7 @@ header a:hover{background:var(--hi)}
     <h3>PRIVATE CHATS</h3>
     <div id="dmList"></div>
     <form id="newDm">
-      <input id="dmName" list="names" placeholder="Username…" aria-label="Start a private chat with">
+      <input id="dmName" list="names" placeholder="Their name…" aria-label="Start a private chat with">
       <button type="submit">Chat</button>
       <datalist id="names"></datalist>
     </form>
@@ -124,8 +124,9 @@ header a:hover{background:var(--hi)}
    chat-setup.sql are what keep things safe. NEVER paste the service_role / secret key here. */
 const SUPABASE_URL = "https://mqnxzrnirpcdnfdygqfh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_L0gQE6aWeNtUSg-06m--fg_V6l5sh3A";
-// Usernames are turned into fake emails behind the scenes (Supabase logs in by email).
-const EMAIL_DOMAIN = "gnss-chat.app";
+// Names are turned into fake emails behind the scenes (Supabase logs in by email).
+// No email is ever sent. The domain must be a real one, so it's our own site.
+const EMAIL_DOMAIN = "gme-io.github.io";
 
 const $ = id => document.getElementById(id);
 const show = (el, on) => el.classList.toggle("hidden", !on);
@@ -158,9 +159,10 @@ $("tabUp").onclick = () => setMode("up");
 
 function friendly(err) {
   const t = (err && err.message) || String(err);
-  if (/invalid login/i.test(t)) return "Wrong username or password.";
-  if (/already registered|already exists|duplicate|unique/i.test(t)) return "That username is taken.";
-  if (/database error saving new user/i.test(t)) return "That username is taken or not allowed.";
+  if (/invalid login/i.test(t)) return "Wrong name or password.";
+  if (/already registered|already exists|duplicate|unique/i.test(t)) return "That name is taken.";
+  if (/database error saving new user/i.test(t)) return "That name is taken or not allowed.";
+  if (/email/i.test(t)) return "Couldn't make that account (" + t.replace(/"[^"]*@[^"]*"/, "").trim() + "). Tell Cooper!";
   if (/rate limit/i.test(t)) return "Too many tries. Wait a bit and try again.";
   return t;
 }
@@ -168,7 +170,7 @@ function friendly(err) {
 $("login").onsubmit = async e => {
   e.preventDefault();
   const name = $("user").value.trim(), pass = $("pass").value;
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return $("loginErr").textContent = "Usernames are 3–20 letters, numbers or _.";
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return $("loginErr").textContent = "Names are 3–20 letters, numbers or _ (no spaces).";
   if (pass.length < 6) return $("loginErr").textContent = "Passwords need at least 6 characters.";
   const email = name.toLowerCase() + "@" + EMAIL_DOMAIN;
   $("go").disabled = true; $("loginErr").textContent = "";

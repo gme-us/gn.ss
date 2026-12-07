@@ -12,7 +12,7 @@ drop function if exists public.is_admin() cascade;
 drop function if exists public.is_banned() cascade;
 drop function if exists public.set_ban(uuid, boolean) cascade;
 drop function if exists public.slow_down() cascade;
-delete from auth.users where email like '%@gnss-chat.app';
+delete from auth.users where email like '%@gme-io.github.io';
 
 -- ========== PROFILES (one per account) ==========
 create table public.profiles (
