@@ -124,7 +124,7 @@
 
   let settings = Object.assign({
     engine: 'https://duckduckgo.com/?q={q}',
-    proxy: ''
+    proxy: 'https://scramjet-app-vjon.onrender.com/go.html?url={enc}'
   }, store.get('settings', {}));
 
   let dial = store.get('dial', [
@@ -288,7 +288,7 @@
     const url = tab.history[tab.idx];
     tab.noticeHidden = false;
     if (url === HOME){ tab.frame.src = 'about:blank'; setTitle(tab, 'New Tab'); }
-    else { tab.frame.src = viaProxy(embeddable(url)); setTitle(tab, labelFor(url)); }
+    else { tab.frame.src = settings.proxy ? viaProxy(url) : embeddable(url); setTitle(tab, labelFor(url)); }
     show(tab);
   }
 
