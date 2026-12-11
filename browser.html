@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Browser</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{
+    --bg:#0f1220; --bar:#161a2c; --tab:#1b2036; --tab-on:#252b47; --line:#333a5c;
+    --text:#e8eaf0; --dim:#9aa3b5; --accent:#4f7cff; --warn:#ffcf5b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  #app{display:flex;flex-direction:column;height:100%}
+
+  /* Tabs */
+  #tabs{display:flex;align-items:flex-end;gap:4px;padding:6px 6px 0;background:var(--bar);overflow-x:auto;scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab{display:flex;align-items:center;gap:6px;min-width:110px;max-width:200px;flex:0 1 180px;
+    padding:7px 8px 7px 12px;background:var(--tab);border-radius:9px 9px 0 0;color:var(--dim);cursor:pointer;user-select:none}
+  .tab.on{background:var(--tab-on);color:var(--text)}
+  .tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab .x{width:20px;height:20px;border-radius:5px;line-height:20px;text-align:center;color:var(--dim)}
+  .tab .x:hover{background:#ffffff1a;color:var(--text)}
+  #newTab{width:30px;height:30px;margin-bottom:2px;border-radius:7px;font-size:20px;color:var(--dim);flex:none}
+  #newTab:hover{background:#ffffff14;color:var(--text)}
+
+  /* Toolbar */
+  #toolbar{display:flex;align-items:center;gap:4px;padding:6px;background:var(--tab-on);border-bottom:1px solid var(--line)}
+  .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--text)}
+  .ic:hover{background:#ffffff14}
+  .ic:disabled{opacity:.35;cursor:default;background:none}
+  .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #addr{flex:1;min-width:0;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);
+    background:var(--bg);color:var(--text);font:inherit;outline:none}
+  #addr:focus{border-color:var(--accent)}
+
+  /* Notice bar */
+  #notice{display:none;align-items:center;gap:10px;padding:6px 12px;background:#2a2615;color:var(--warn);font-size:13px;border-bottom:1px solid #4a4220}
+  #notice.show{display:flex}
+  #notice span{flex:1}
+  #notice button{color:var(--text);background:#ffffff14;padding:4px 10px;border-radius:6px;white-space:nowrap}
+
+  /* Views */
+  #views{flex:1;position:relative;background:#fff}
+  #views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+  #views iframe.on{display:block}
+  .home{position:absolute;inset:0;display:none;overflow:auto;background:var(--bg);padding:8vh 20px 40px}
+  .home.on{display:block}
+  .home h1{text-align:center;font-weight:600;font-size:30px;margin:0 0 22px}
+  .home form{max-width:560px;margin:0 auto 34px;display:flex}
+  .home input{flex:1;height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);background:var(--bar);color:var(--text);font:inherit;font-size:16px;outline:none}
+  .home input:focus{border-color:var(--accent)}
+  .dial{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;max-width:640px;margin:0 auto}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:12px;background:var(--bar);cursor:pointer;text-align:center}
+  .tile:hover{background:var(--tab-on)}
+  .tile .badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+  .tile .name{font-size:13px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile .del{position:absolute;top:4px;right:6px;color:var(--dim);display:none;font-size:15px}
+  .tile:hover .del{display:block}
+  .tile.add .badge{background:transparent;border:2px dashed var(--line);color:var(--dim)}
+
+  /* Settings */
+  #settings{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:10;padding:16px}
+  #settings.show{display:grid}
+  .panel{width:100%;max-width:480px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .panel h2{margin:0 0 14px;font-size:18px}
+  .panel label{display:block;margin:14px 0 6px;color:var(--dim);font-size:13px}
+  .panel input{width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;outline:none}
+  .panel p{margin:6px 0 0;color:var(--dim);font-size:12px}
+  .panel .row{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+  .btn{padding:8px 16px;border-radius:8px;background:#ffffff14}
+  .btn.primary{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="tabs"><button id="newTab" title="New tab">+</button></div>
+
+  <div id="toolbar">
+    <button class="ic" id="back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="ic" id="fwd" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="ic" id="reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="ic" id="home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+    <input id="addr" placeholder="Search or type a web address" autocomplete="off" spellcheck="false">
+    <button class="ic" id="ext" title="Open in a real tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg></button>
+    <button class="ic" id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+
+  <div id="notice">
+    <span>Page blank? Some sites refuse to be shown inside other pages.</span>
+    <button id="noticeOpen">Open in new tab</button>
+    <button id="noticeHide">✕</button>
+  </div>
+
+  <div id="views"></div>
+</div>
+
+<div id="settings">
+  <div class="panel">
+    <h2>Browser settings</h2>
+    <label for="sEngine">Search engine (the search goes where {q} is)</label>
+    <input id="sEngine">
+    <label for="sProxy">Proxy address (optional)</label>
+    <input id="sProxy" placeholder="e.g. https://my-proxy.example.com/go?url={url}">
+    <p>If you run a web proxy, put its address here with {url} where the site address goes (or {enc} for an encoded address). Every outside site will load through it, which lets far more sites work. Leave empty to load sites directly.</p>
+    <div class="row">
+      <button class="btn" id="sCancel">Cancel</button>
+      <button class="btn primary" id="sSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- storage (safe) ----------
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('wb_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v){ try { localStorage.setItem('wb_' + k, JSON.stringify(v)); } catch {} }
+  };
+
+  let settings = Object.assign({
+    engine: 'https://duckduckgo.com/?q={q}',
+    proxy: ''
+  }, store.get('settings', {}));
+
+  let dial = store.get('dial', [
+    { name: 'My Games', url: './' },
+    { name: 'Wikipedia', url: 'https://en.m.wikipedia.org' }
+  ]);
+
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const tabsEl = $('#tabs'), views = $('#views'), addr = $('#addr'), notice = $('#notice');
+  const HOME = 'home';
+  const colors = ['#5b9cff','#ff6b8b','#33c48d','#ffa94d','#a77bff','#2ec5d3','#f06595','#94d82d'];
+  const colorFor = s => colors[[...s].reduce((a,c)=>a+c.charCodeAt(0),0) % colors.length];
+
+  function normalize(input){
+    const t = input.trim();
+    if (!t) return null;
+    if (t === HOME) return HOME;
+    if (/^(https?:)?\/\//i.test(t) || /^\.{0,2}\//.test(t)) return t.startsWith('//') ? 'https:' + t : t;
+    if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/.test(t) && !/\s/.test(t)) return 'https://' + t;
+    if (/^localhost(:\d+)?(\/.*)?$/.test(t)) return 'http://' + t;
+    return settings.engine.replace('{q}', encodeURIComponent(t));
+  }
+
+  // Swap pages that block framing for versions that allow it.
+  function embeddable(url){
+    try {
+      const u = new URL(url, location.href);
+      const h = u.hostname.replace(/^www\.|^m\./,'');
+      let id = null;
+      if (h === 'youtube.com' && u.pathname === '/watch') id = u.searchParams.get('v');
+      else if (h === 'youtu.be') id = u.pathname.slice(1);
+      else if (h === 'youtube.com' && u.pathname.startsWith('/shorts/')) id = u.pathname.split('/')[2];
+      if (id) return 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
+    } catch {}
+    return url;
+  }
+
+  function isOutside(url){
+    try { return new URL(url, location.href).origin !== location.origin; } catch { return true; }
+  }
+
+  function viaProxy(url){
+    if (!settings.proxy || !isOutside(url)) return url;
+    const abs = new URL(url, location.href).href;
+    return settings.proxy.includes('{enc}') ? settings.proxy.replace('{enc}', encodeURIComponent(abs))
+         : settings.proxy.includes('{url}') ? settings.proxy.replace('{url}', abs)
+         : settings.proxy + abs;
+  }
+
+  function labelFor(url){
+    if (url === HOME) return 'New Tab';
+    try { const u = new URL(url, location.href); return u.origin === location.origin ? (u.pathname.endsWith('/') ? 'Home' : decodeURIComponent(u.pathname.split('/').pop())) : u.hostname.replace(/^www\./,''); }
+    catch { return url; }
+  }
+
+  // ---------- tabs ----------
+  const tabs = [];
+  let active = null;
+
+  function makeHome(tab){
+    const div = document.createElement('div');
+    div.className = 'home';
+    div.innerHTML = `<h1>Browser</h1>
+      <form><input placeholder="Search or type a web address" autocomplete="off" spellcheck="false"></form>
+      <div class="dial"></div>`;
+    div.querySelector('form').onsubmit = e => { e.preventDefault(); go(div.querySelector('input').value, tab); };
+    views.appendChild(div);
+    return div;
+  }
+
+  function renderDial(){
+    document.querySelectorAll('.dial').forEach(d => {
+      d.innerHTML = '';
+      dial.forEach((s, i) => {
+        const t = document.createElement('div');
+        t.className = 'tile';
+        t.innerHTML = `<div class="badge" style="background:${colorFor(s.name)}"></div><div class="name"></div><button class="del" title="Remove">✕</button>`;
+        t.querySelector('.badge').textContent = s.name[0].toUpperCase();
+        t.querySelector('.name').textContent = s.name;
+        t.onclick = () => go(s.url);
+        t.querySelector('.del').onclick = e => { e.stopPropagation(); dial.splice(i,1); store.set('dial', dial); renderDial(); };
+        d.appendChild(t);
+      });
+      const add = document.createElement('div');
+      add.className = 'tile add';
+      add.innerHTML = `<div class="badge">+</div><div class="name">Add shortcut</div>`;
+      add.onclick = () => {
+        const url = prompt('Web address for the shortcut:'); if (!url) return;
+        const n = normalize(url); if (!n || n === HOME) return;
+        const name = prompt('Name:', labelFor(n)) || labelFor(n);
+        dial.push({ name, url: n }); store.set('dial', dial); renderDial();
+      };
+      d.appendChild(add);
+    });
+  }
+
+  function newTab(url = HOME){
+    const tab = { history: [], idx: -1, title: 'New Tab' };
+    tab.el = document.createElement('div');
+    tab.el.className = 'tab';
+    tab.el.innerHTML = '<span></span><button class="x" title="Close">✕</button>';
+    tab.el.onclick = () => select(tab);
+    tab.el.querySelector('.x').onclick = e => { e.stopPropagation(); closeTab(tab); };
+    tabsEl.insertBefore(tab.el, $('#newTab'));
+
+    tab.frame = document.createElement('iframe');
+    tab.frame.setAttribute('allow', 'fullscreen; autoplay; gamepad; clipboard-write; encrypted-media; picture-in-picture');
+    tab.frame.setAttribute('allowfullscreen', '');
+    tab.frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    tab.frame.addEventListener('load', () => onFrameLoad(tab));
+    views.appendChild(tab.frame);
+
+    tab.home = makeHome(tab);
+    tabs.push(tab);
+    renderDial();
+    select(tab);
+    go(url, tab);
+    return tab;
+  }
+
+  function closeTab(tab){
+    const i = tabs.indexOf(tab);
+    tabs.splice(i, 1);
+    tab.el.remove(); tab.frame.remove(); tab.home.remove();
+    if (!tabs.length) return newTab();
+    if (active === tab) select(tabs[Math.max(0, i - 1)]);
+  }
+
+  function select(tab){
+    active = tab;
+    tabs.forEach(t => t.el.classList.toggle('on', t === tab));
+    show(tab);
+    tab.el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function show(tab){
+    if (tab !== active) return;
+    const url = tab.history[tab.idx] || HOME;
+    const isHome = url === HOME;
+    tabs.forEach(t => {
+      t.frame.classList.toggle('on', t === tab && !isHome);
+      t.home.classList.toggle('on', t === tab && isHome);
+    });
+    addr.value = isHome ? '' : url;
+    $('#back').disabled = tab.idx <= 0;
+    $('#fwd').disabled = tab.idx >= tab.history.length - 1;
+    $('#ext').disabled = isHome;
+    notice.classList.toggle('show', !isHome && isOutside(url) && !settings.proxy && !tab.noticeHidden);
+    if (isHome) setTimeout(() => tab.home.querySelector('input').focus(), 0);
+  }
+
+  function setTitle(tab, title){
+    tab.title = title;
+    tab.el.querySelector('span').textContent = title;
+    tab.el.title = title;
+    if (tab === active) document.title = title + ' — Browser';
+  }
+
+  function load(tab){
+    const url = tab.history[tab.idx];
+    tab.noticeHidden = false;
+    if (url === HOME){ tab.frame.src = 'about:blank'; setTitle(tab, 'New Tab'); }
+    else { tab.frame.src = viaProxy(embeddable(url)); setTitle(tab, labelFor(url)); }
+    show(tab);
+  }
+
+  function go(input, tab = active){
+    const url = normalize(input);
+    if (!url) return;
+    tab.history = tab.history.slice(0, tab.idx + 1);
+    tab.history.push(url);
+    tab.idx++;
+    load(tab);
+  }
+
+  // Same-site pages (like your games) can report their real title and URL.
+  function onFrameLoad(tab){
+    try {
+      const w = tab.frame.contentWindow;
+      const href = w.location.href;
+      if (href === 'about:blank') return;
+      const doc = tab.frame.contentDocument;
+      if (doc && doc.title) setTitle(tab, doc.title);
+      if (href !== tab.history[tab.idx] && !isOutside(href)){
+        tab.history = tab.history.slice(0, tab.idx + 1);
+        tab.history.push(href); tab.idx++;
+        show(tab);
+      }
+    } catch { /* outside site: can't read it, which is normal */ }
+  }
+
+  // ---------- toolbar ----------
+  $('#newTab').onclick = () => newTab();
+  $('#back').onclick = () => { if (active.idx > 0){ active.idx--; load(active); } };
+  $('#fwd').onclick = () => { if (active.idx < active.history.length - 1){ active.idx++; load(active); } };
+  $('#reload').onclick = () => load(active);
+  $('#home').onclick = () => go(HOME);
+  addr.addEventListener('keydown', e => { if (e.key === 'Enter'){ go(addr.value); addr.blur(); } });
+  addr.addEventListener('focus', () => addr.select());
+  const openOutside = () => { const u = active.history[active.idx]; if (u && u !== HOME) window.open(new URL(u, location.href).href, '_blank', 'noopener'); };
+  $('#ext').onclick = openOutside;
+  $('#noticeOpen').onclick = openOutside;
+  $('#noticeHide').onclick = () => { active.noticeHidden = true; notice.classList.remove('show'); };
+
+  // ---------- settings ----------
+  const sp = $('#settings');
+  $('#gear').onclick = () => { $('#sEngine').value = settings.engine; $('#sProxy').value = settings.proxy; sp.classList.add('show'); };
+  $('#sCancel').onclick = () => sp.classList.remove('show');
+  sp.onclick = e => { if (e.target === sp) sp.classList.remove('show'); };
+  $('#sSave').onclick = () => {
+    const eng = $('#sEngine').value.trim();
+    settings.engine = eng.includes('{q}') ? eng : 'https://duckduckgo.com/?q={q}';
+    settings.proxy = $('#sProxy').value.trim();
+    store.set('settings', settings);
+    sp.classList.remove('show');
+    show(active);
+  };
+
+  // ---------- keyboard shortcuts ----------
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'l'){ e.preventDefault(); addr.focus(); }
+    else if (mod && e.altKey && e.key.toLowerCase() === 't'){ e.preventDefault(); newTab(); }
+    else if (mod && e.altKey && e.key.toLowerCase() === 'w'){ e.preventDefault(); closeTab(active); }
+  });
+
+  // Start: open ?url=... if given, otherwise the home page.
+  const start = new URLSearchParams(location.search).get('url');
+  newTab(start || HOME);
+})();
+</script>
+</body>
+</html>
