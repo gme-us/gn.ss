@@ -252,5 +252,20 @@ window.GAMES = [
  ["Avabranch","oss/avabranch/index.html","sp","Arcade"],
  ["Snake","oss/snake/src/index.html","sp","Arcade"],
  ["Space Huggers","oss/space-huggers/index.html","sp","Platformer"],
- ["Blockrain","oss/blockrain/play.html","sp","Puzzle & brain"]
+ ["Blockrain","oss/blockrain/play.html","sp","Puzzle & brain"],
+ ["Tower Defense 3D","oss/tower-defense-3d/index.html","sp","Strategy"],
+ ["Orbit TD","oss/orbit-td/index.html","sp","Strategy"],
+ ["Grid Defense","oss/grid-defense/index.html","sp","Strategy"],
+ ["Elematter","oss/elematter/index.html","sp","Strategy"],
+ ["Canvas TD","oss/canvas-td/index.html","sp","Strategy"],
+ ["Moto Hills","oss/moto-hills/index.html","sp","Racing & driving"],
+ ["Classic 8-Ball","oss/classic-8-ball/index.html","sp","Sports"],
+ ["Dante","oss/dante/index.html","sp","Adventure"],
+ ["The Last Spartan","oss/the-last-spartan/index.html","sp","Action & shooters"],
+ ["Black Hole Square","oss/black-hole-square/index.html","sp","Puzzle & brain"],
+ ["SpacePi","oss/spacepi/index.html","sp","Arcade"],
+ ["Island Not Found","oss/island-not-found/index.html","sp","Adventure"],
+ ["Tower Climb","oss/tower-climb/index.html","sp","Platformer"],
+ ["Jumping Dead","oss/jumping-dead/index.html","sp","Platformer"],
+ ["Road Racer","oss/road-racer/part2/index.html","sp","Racing & driving"]
 ];
