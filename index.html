@@ -113,6 +113,9 @@ h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .pbtn:hover{background:var(--panel);color:var(--ink)}
 .pbtn svg{width:19px;height:19px}
 .pbtn[aria-pressed=true]{color:var(--marquee)}
+.phint{color:var(--mute);font-size:13px;white-space:nowrap}
+#pProxy[aria-pressed=true]{background:rgba(255,207,61,.12)}
+#pProxy[aria-pressed=true] svg{fill:none}
 .pbtn[aria-pressed=true] svg{fill:currentColor}
 #frame{flex:1;width:100%;border:0;background:#000}
 
@@ -138,6 +141,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
  .nav .t{display:none}
  .nav a,.nav button{padding:9px 10px}
 }
+@media (max-width:700px){.phint{display:none}}
 @media (max-width:520px){
  .find{flex-wrap:wrap}
  .search{flex:1 1 100%}
@@ -200,6 +204,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
   <button class="pbtn" id="pBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Games</span></button>
   <h3 id="pTitle"></h3>
   <button class="pbtn" id="pFav" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span class="t">Favorite</span></button>
+  <span class="phint" id="pHint" hidden>Proxy on · first load can take a minute</span>
+  <button class="pbtn" id="pProxy" type="button" aria-pressed="false" title="Play through your proxy, for when this game is blocked" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="t">Proxy</span></button>
   <button class="pbtn" id="pFull" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Full screen</span></button>
   <a class="pbtn" id="pNew" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="t">New tab</span></a>
  </div>
@@ -217,6 +223,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
  {date:"2026-12-14",items:[
+  "GameMonetize games have a Proxy button in the top bar: turn it on if a game is blocked where you are, and it stays on for all of them",
   "Added 369 new games from GameMonetize, with new Arcade, Adventure and Dress-up & makeover categories (these play straight from GameMonetize, so a short ad can show before some of them)",
   "New Jump back in page (top of the site) with every game you've played, newest first, and the last one you played is right at the top of the homepage",
   "Games can now be uploaded straight to the site (stored in Supabase instead of GitHub), so there's room for lots more games",
@@ -371,10 +378,14 @@ async function playCloud(g){
   setFrame(blobUrl);$("#pNew").href=blobUrl;
  }catch(e){if(id===loadId)frameMsg("Couldn't load this game. Try again in a bit.")}
 }
+// GameMonetize games can go through the Scramjet proxy (for networks that block them).
+let useProxy=store.get("gn-proxy",false);
+const srcFor=g=>g.s==="gm"&&useProxy&&window.PROXY?PROXY.replace("{enc}",encodeURIComponent(g.url)).replace("{url}",g.url):g.url;
 function play(g,push=true){
  cur=g;played=[{k:g.key,t:Date.now()},...played.filter(x=>x.k!==g.key)].slice(0,300);store.set("gn-played",played);
  $("#pTitle").textContent=g.t;$("#pFav").setAttribute("aria-pressed",favs.has(g.key));
- if(g.cloud)playCloud(g);else{loadId++;$("#pNew").href=g.url;setFrame(g.url)}
+ const px=g.s==="gm";$("#pProxy").hidden=!px;$("#pProxy").setAttribute("aria-pressed",px&&useProxy);$("#pHint").hidden=!(px&&useProxy);
+ if(g.cloud)playCloud(g);else{loadId++;const u=srcFor(g);$("#pNew").href=u;setFrame(u)}
  $("#player").classList.add("open");document.body.style.overflow="hidden";
  if(push)history.pushState({play:g.key},"","#play="+encodeURIComponent(g.key));
  setTimeout(()=>$("#frame").focus(),300);
@@ -388,6 +399,8 @@ document.addEventListener("click",e=>{
 });
 $("#pBack").onclick=()=>history.state&&history.state.play?history.back():close();
 $("#pFav").onclick=()=>cur&&toggleFav(cur.key);
+$("#pProxy").onclick=()=>{useProxy=!useProxy;store.set("gn-proxy",useProxy);if(cur&&cur.s==="gm"){const u=srcFor(cur);
+ $("#pProxy").setAttribute("aria-pressed",useProxy);$("#pHint").hidden=!useProxy;$("#pNew").href=u;setFrame(u)}};
 $("#pFull").onclick=()=>{const f=$("#frame");(f.requestFullscreen||f.webkitRequestFullscreen||(()=>{})).call(f)};
 addEventListener("popstate",()=>{const k=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");
  if(k&&byKey.has(k))return play(byKey.get(k),false);close();const v=location.hash==="#played"?"played":"home";if(v!==view)showView(v)});
