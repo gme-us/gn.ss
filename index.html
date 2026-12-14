@@ -162,7 +162,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 
 <section class="hero" id="hero">
  <div>
-  <h1>Pick a game.<span id="sub">Every game from GN.SS, GN.SCI, GN.SP and our uploads, together on one shelf.</span></h1>
+  <h1>Pick a game.<span id="sub">Hundreds of free games, all on one shelf. New ones get added all the time.</span></h1>
   <div class="find">
    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games"></label>
@@ -211,11 +211,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <template id="tileT"><div class="tile"><a class="game"><div class="cart"><div class="label"><div class="glyph"></div><div class="name"><span></span></div></div></div></a><button class="star" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button><p class="meta"></p></div></template>
 
 <script src="games.js"></script>
+<script src="games-gm.js"></script>
 <script>
 // ---------- What's new ----------
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
  {date:"2026-12-14",items:[
+  "Added 369 new games from GameMonetize, with new Arcade, Adventure and Dress-up & makeover categories (these play straight from GameMonetize, so a short ad can show before some of them)",
   "New Jump back in page (top of the site) with every game you've played, newest first, and the last one you played is right at the top of the homepage",
   "Games can now be uploaded straight to the site (stored in Supabase instead of GitHub), so there's room for lots more games",
   "New look for the whole site",
@@ -264,13 +266,13 @@ const CHANGELOG=[
 ];
 
 // ---------- games ----------
-const COLORS={"Platformer":"#7ee0a4","Puzzle & brain":"#8fb8ff","Racing & driving":"#ff9a5c","Strategy":"#c9a2ff","Action & shooters":"#ff6f8e","Sports":"#5fd6e8","Idle & clicker":"#ffcf3d","Cooking & shops":"#ffb3d1","Minecraft":"#a6d96a","Horror":"#b5a7a0","Other":"#9fb0c8"};
+const COLORS={"Platformer":"#7ee0a4","Puzzle & brain":"#8fb8ff","Racing & driving":"#ff9a5c","Strategy":"#c9a2ff","Action & shooters":"#ff6f8e","Sports":"#5fd6e8","Idle & clicker":"#ffcf3d","Cooking & shops":"#ffb3d1","Minecraft":"#a6d96a","Horror":"#b5a7a0","Arcade":"#f2e86d","Adventure":"#6fe3c6","Dress-up & makeover":"#e79bff","Other":"#9fb0c8"};
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Games come from two places: games.js (files on the GitHub shelves) and Supabase
 // (games uploaded on upload.html, path = "folder/index.html").
 const cloudUrl=p=>CLOUD.url+"/storage/v1/object/public/games/"+p.split("/").map(encodeURIComponent).join("/");
-const mk=(t,f,s,c)=>({t,f,s,c,key:s+"/"+f,cloud:s==="cloud",url:s==="cloud"?cloudUrl(f):SHELVES[s]+encodeURIComponent(f),q:(t+" "+c).toLowerCase()});
+const mk=(t,f,s,c)=>({t,f,s,c,key:s+"/"+f,cloud:s==="cloud",url:s==="cloud"?cloudUrl(f):SHELVES[s].includes("{f}")?SHELVES[s].replace("{f}",encodeURIComponent(f)):SHELVES[s]+encodeURIComponent(f),q:(t+" "+c).toLowerCase()});
 const shelfGames=GAMES.map(([t,f,s,c])=>mk(t,f,s,c));
 let games=[],byKey=new Map();
 function setGames(rows){
