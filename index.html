@@ -223,6 +223,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
  {date:"2026-12-14",items:[
+  "Added 17 open-source games that load from our own site, so they work even where GameMonetize is blocked: Hextris, HexGL, A Dark Room, Tower Blocks, Clumsy Bird, Radius Raid, Underrun, Astray, Dino Runner, Paddle Ball, Brick Breaker, Tiny Platformer, Space Rocks, Avabranch, Snake, Space Huggers and Blockrain",
   "GameMonetize games have a Proxy button in the top bar: turn it on if a game is blocked where you are, and it stays on for all of them",
   "Added 369 new games from GameMonetize, with new Arcade, Adventure and Dress-up & makeover categories (these play straight from GameMonetize, so a short ad can show before some of them)",
   "New Jump back in page (top of the site) with every game you've played, newest first, and the last one you played is right at the top of the homepage",
@@ -279,7 +280,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 // Games come from two places: games.js (files on the GitHub shelves) and Supabase
 // (games uploaded on upload.html, path = "folder/index.html").
 const cloudUrl=p=>CLOUD.url+"/storage/v1/object/public/games/"+p.split("/").map(encodeURIComponent).join("/");
-const mk=(t,f,s,c)=>({t,f,s,c,key:s+"/"+f,cloud:s==="cloud",url:s==="cloud"?cloudUrl(f):SHELVES[s].includes("{f}")?SHELVES[s].replace("{f}",encodeURIComponent(f)):SHELVES[s]+encodeURIComponent(f),q:(t+" "+c).toLowerCase()});
+const mk=(t,f,s,c)=>({t,f,s,c,key:s+"/"+f,cloud:s==="cloud",url:s==="cloud"?cloudUrl(f):SHELVES[s].includes("{f}")?SHELVES[s].replace("{f}",encodeURIComponent(f)):SHELVES[s]+f.split("/").map(encodeURIComponent).join("/"),q:(t+" "+c).toLowerCase()});
 const shelfGames=GAMES.map(([t,f,s,c])=>mk(t,f,s,c));
 let games=[],byKey=new Map();
 function setGames(rows){

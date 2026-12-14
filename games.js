@@ -238,5 +238,23 @@ window.GAMES = [
  ["Time Shooter 2","time-shooter-2.html","sp","Action & shooters"],
  ["Time Shooter 3","time-shooter-3.htm","sp","Action & shooters"],
  ["Wheely 2","wheely-2.html","sp","Platformer"],
- ["Wheely 7","wheely-7.html","sp","Platformer"]
+ ["Wheely 7","wheely-7.html","sp","Platformer"],
+ // Open-source games (GN.SP games/oss/, licenses in games/oss/CREDITS.md)
+ ["Hextris","oss/hextris/index.html","sp","Puzzle & brain"],
+ ["Tower Blocks","oss/tower-blocks/index.html","sp","Arcade"],
+ ["Clumsy Bird","oss/clumsy-bird/index.html","sp","Arcade"],
+ ["A Dark Room","oss/a-dark-room/index.html","sp","Adventure"],
+ ["Radius Raid","oss/radius-raid/index.html","sp","Action & shooters"],
+ ["Underrun","oss/underrun/index-debug.html","sp","Action & shooters"],
+ ["HexGL","oss/hexgl/index.html","sp","Racing & driving"],
+ ["Astray","oss/astray/index.html","sp","Puzzle & brain"],
+ ["Dino Runner","oss/dino-runner/index.html","sp","Arcade"],
+ ["Paddle Ball","oss/paddle-ball/index.html","sp","Sports"],
+ ["Brick Breaker","oss/brick-breaker/index.html","sp","Arcade"],
+ ["Tiny Platformer","oss/tiny-platformer/index.html","sp","Platformer"],
+ ["Space Rocks","oss/space-rocks/index.html","sp","Action & shooters"],
+ ["Avabranch","oss/avabranch/index.html","sp","Arcade"],
+ ["Snake","oss/snake/src/index.html","sp","Arcade"],
+ ["Space Huggers","oss/space-huggers/index.html","sp","Platformer"],
+ ["Blockrain","oss/blockrain/play.html","sp","Puzzle & brain"]
 ];
