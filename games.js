@@ -9,16 +9,12 @@ window.CLOUD = {
  url: "https://mqnxzrnirpcdnfdygqfh.supabase.co",
  key: "sb_publishable_L0gQE6aWeNtUSg-06m--fg_V6l5sh3A"
 };
-window.CATEGORIES = ["Platformer","Puzzle & brain","Racing & driving","Strategy","Action & shooters","Sports","Idle & clicker","Cooking & shops","Minecraft","Horror","Arcade","Adventure","Dress-up & makeover","Other"];
+window.CATEGORIES = ["Platformer","Puzzle & brain","Racing & driving","Strategy","Action & shooters","Sports","Idle & clicker","Cooking & shops","Minecraft","Horror","Arcade","Adventure","Other"];
 window.SHELVES = {
  ss:  "games/",
  sci: "https://gme-us.github.io/gn.sci/games/",
- sp:  "https://gme-us.github.io/gn.sp/games/",
- gm:  "https://html5.gamemonetize.co/{f}/"   // {f} = the game id; list is in games-gm.js
+ sp:  "https://gme-us.github.io/gn.sp/games/"
 };
-// Your Scramjet proxy (same one the Browser page uses). GameMonetize games can be
-// played through it with the Proxy button in the game bar. {enc} = the game's address.
-window.PROXY = "https://scramjet-app-vjon.onrender.com/go.html?url={enc}";
 window.GAMES = [
  ["1 on 1 Soccer","1-on-1-soccer.html","ss","Sports"],
  ["1 on 1 Tennis","1-on-1-tennis.html","ss","Sports"],
