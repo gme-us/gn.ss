@@ -1,171 +1,210 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inbox (19)</title>
 <link rel="icon" type="image/svg+xml" href="favicon.ico">
+<meta name="theme-color" content="#160f2a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1220;--card:#1b2036;--hi:#4f7cff;--fg:#e8ebf7;--line:#333a5c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
-header{padding:28px 16px 12px;text-align:center}h1{margin:0 0 12px}
-.bar{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;max-width:820px;margin:0 auto}
-#q{flex:1 1 auto;min-width:0;max-width:480px;width:auto;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
-#logBtn,#moreBtn,#paulBtn,#chatBtn,#browserBtn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;cursor:pointer}
-#logBtn:hover,#moreBtn:hover,#paulBtn:hover,#chatBtn:hover,#browserBtn:hover{background:var(--hi)}
-#logBtn,#moreBtn,#paulBtn,#chatBtn,#browserBtn{flex:none;white-space:nowrap}
-#paulBtn,#chatBtn,#browserBtn{text-decoration:none;display:inline-flex;align-items:center}
-@media(max-width:620px){.bar{flex-wrap:wrap}#logBtn,#moreBtn,#paulBtn,#chatBtn,#browserBtn{padding:10px 12px;font-size:15px}#moreBtn{order:1}#paulBtn{order:2}#chatBtn{order:3}#browserBtn{order:4}#logBtn{order:5}#q{order:6;flex:1 1 100%;max-width:none}}
-.sites{display:grid;gap:10px;padding:16px 20px 20px}.sites a{display:block;padding:14px;border-radius:12px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;text-align:center}.sites a:hover{background:var(--hi)}.sites small{display:block;opacity:.7;font-weight:400;margin-top:2px}
-#logBtn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a5f;margin-left:8px}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:16px;max-width:1200px;margin:auto}
-.card{display:flex;align-items:center;justify-content:center;text-align:center;min-height:70px;padding:12px;background:var(--card);border-radius:12px;color:var(--fg);text-decoration:none;font-weight:600}
-.card:hover{background:var(--hi)}.count{opacity:.6;font-size:14px}
-dialog{width:min(560px,calc(100% - 32px));max-height:80vh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg)}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-.dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-.dh h2{margin:0;font-size:20px}
-.dh button{background:none;border:0;color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
-.db{padding:8px 20px 20px}.db h3{margin:18px 0 6px;color:var(--hi);font-size:15px;letter-spacing:.03em}
-.db ul{margin:0;padding-left:20px}.db li{margin:5px 0}
+:root{
+ --night:#160f2a;--panel:#211839;--shell:#2d2250;--shell-hi:#3a2d66;--line:#3b2f63;
+ --ink:#f5f0ff;--mute:#a99dcb;--marquee:#ffcf3d;
+ --r:14px;--font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(1200px 500px at 85% -10%,#3a1f6b 0,transparent 60%),radial-gradient(900px 400px at -10% 0,#1d2a5e 0,transparent 55%);background-repeat:no-repeat}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marquee);outline-offset:3px;border-radius:8px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:12px max(20px,env(safe-area-inset-left));background:rgba(22,15,42,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--marquee);color:var(--night);font-style:normal;font-size:16px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nav{display:flex;gap:4px}
+.nav a,.nav button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:0;background:none;text-decoration:none;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute)}
+.nav a:hover,.nav button:hover{background:var(--panel);color:var(--ink)}
+.nav svg{width:18px;height:18px;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff5a7a}
+
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding:44px 20px 18px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
+h1{margin:0;font-weight:800;font-size:clamp(44px,8vw,96px);line-height:.92;letter-spacing:-.045em}
+h1 span{display:block;color:var(--mute);font-weight:400;font-size:.42em;letter-spacing:-.01em;line-height:1.25;margin-top:16px;max-width:30ch}
+.find{display:flex;gap:10px;margin-top:28px;max-width:640px}
+.search{flex:1;position:relative}
+.search svg{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+#q{width:100%;height:56px;padding:0 16px 0 46px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 18px var(--font)}
+#q::placeholder{color:var(--mute)}
+#q:focus{outline:none;border-color:var(--marquee)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 20px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn svg{width:20px;height:20px}
+.hero .feature{width:240px;text-decoration:none;display:block}
+.feature .cart{--c:var(--marquee)}
+.feature p{margin:10px 2px 0;color:var(--mute);font-size:14px}
+
+/* shelves */
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+.row{margin-top:34px}
+.row[hidden]{display:none}
+.rowhead{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.rowhead small{color:var(--mute);font-size:15px}
+.rowhead button{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:6px}
+.rowhead button:hover{color:var(--ink)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:16px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.strip>*{scroll-snap-align:start}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:15px;color:var(--mute)}
+.chip i{width:9px;height:9px;border-radius:3px;background:var(--c,var(--mute))}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--night)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+
+/* the cartridge */
+.game{position:relative;display:block;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:100%}
+.cart{position:relative;aspect-ratio:5/5.6;padding:18px 9px 9px;background:var(--shell);border-radius:10px 10px 7px 7px;
+ clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%);transition:transform .18s cubic-bezier(.2,.9,.3,1.3),background .18s}
+.cart::before{content:"";position:absolute;left:22px;right:30px;top:6px;height:7px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 2px,transparent 2px 6px);border-radius:2px}
+.label{height:100%;display:flex;flex-direction:column;border-radius:5px;overflow:hidden;background:var(--c)}
+.glyph{flex:1;display:grid;place-items:center;font-weight:800;font-size:44px;letter-spacing:-.05em;color:rgba(22,15,42,.82);line-height:1;
+ background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%)}
+.name{padding:7px 9px 8px;background:rgba(14,9,28,.9);font-weight:600;font-size:14px;line-height:1.2;min-height:47px;display:flex;align-items:center}
+.name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.game:hover .cart,.game:focus-visible .cart{transform:translateY(-6px) rotate(-1.2deg);background:var(--shell-hi)}
+.game:focus-visible{outline:none}
+.game:focus-visible .cart{outline:3px solid var(--marquee)}
+.star{position:absolute;right:6px;bottom:52px;z-index:2;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(14,9,28,.7);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s}
+.star svg{width:17px;height:17px}
+.star[aria-pressed=true]{opacity:1;color:var(--marquee)}
+.star[aria-pressed=true] svg{fill:currentColor}
+.tile:hover .star,.star:focus-visible{opacity:1}
+@media (hover:none){.star{opacity:1}}
+.tile{position:relative}
+.meta{margin:8px 2px 0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* player */
+#player{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#000}
+#player.open{display:flex;animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.pbar{display:flex;align-items:center;gap:6px;padding:8px max(12px,env(safe-area-inset-left));background:var(--night);border-bottom:1px solid var(--line)}
+.pbar h3{margin:0 auto 0 8px;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border-radius:10px;border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;flex:none}
+.pbtn:hover{background:var(--panel);color:var(--ink)}
+.pbtn svg{width:19px;height:19px}
+.pbtn[aria-pressed=true]{color:var(--marquee)}
+.pbtn[aria-pressed=true] svg{fill:currentColor}
+#frame{flex:1;width:100%;border:0;background:#000}
+
+/* changelog */
+dialog{width:min(560px,calc(100% - 32px));max-height:80vh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(8,5,18,.7)}
+.dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dh h2{font-size:22px}
+.dh button{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--mute)}
+.db{padding:6px 22px 22px}
+.db h3{margin:20px 0 6px;color:var(--marquee);font-size:15px}
+.db ul{margin:0;padding-left:20px}.db li{margin:6px 0;color:#ddd5f5}
+
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:14px}
+
+@media (max-width:860px){
+ .hero{grid-template-columns:1fr;gap:26px;padding-top:28px}
+ .hero .feature{display:flex;gap:14px;align-items:center;width:auto}
+ .feature .cart{width:110px;flex:none}
+ .feature .glyph{font-size:34px}
+ .nav .t{display:none}
+ .nav a,.nav button{padding:9px 10px}
+}
+@media (max-width:520px){
+ .find{flex-wrap:wrap}
+ .search{flex:1 1 100%}
+ .find .btn{flex:1}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 12px}
+ .strip{grid-auto-columns:128px}
+ .glyph{font-size:38px}
+ .pbtn .t{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header><h1>GN.SS Games</h1>
-<div class="bar"><button id="moreBtn" type="button">More Games</button><a id="paulBtn" href="games/Paul%20Clicker.html">Paul Clicker</a><a id="chatBtn" href="chat.html">Chat</a><a id="browserBtn" href="browser.html">Browser</a><input id="q" type="search" placeholder="Search 129 games..." autofocus><button id="logBtn" type="button">Changelog<span class="dot" id="dot" hidden></span></button></div>
-<p class="count" id="n"></p></header>
-<main id="g">
-<a class="card" href="games/1-on-1-soccer.html">1 On 1 Soccer</a>
-<a class="card" href="games/1-on-1-tennis.html">1 On 1 Tennis</a>
-<a class="card" href="games/2048.html">2048</a>
-<a class="card" href="games/2048-cupcakes.html">2048 Cupcakes</a>
-<a class="card" href="games/age-of-war.html">Age Of War</a>
-<a class="card" href="games/Alpha_1.2.6.html">Alpha 1.2.6</a>
-<a class="card" href="games/among-us.html">Among Us</a>
-<a class="card" href="games/bad-ice-cream.html">Bad Ice Cream</a>
-<a class="card" href="games/bad-piggies.html">Bad Piggies</a>
-<a class="card" href="games/basket-random.html">Basket Random</a>
-<a class="card" href="games/basketball-legends.html">Basketball Legends</a>
-<a class="card" href="games/basketball-stars.html">Basketball Stars</a>
-<a class="card" href="games/Beta_1.3.html">Beta 1.3</a>
-<a class="card" href="games/bit-planes.htm">Bit Planes</a>
-<a class="card" href="games/bloons-TD.html">Bloons TD</a>
-<a class="card" href="games/bloons-TD-2.html">Bloons TD 2</a>
-<a class="card" href="games/bloons-TD-3.html">Bloons TD 3</a>
-<a class="card" href="games/bloons-TD-4.html">Bloons TD 4</a>
-<a class="card" href="games/bloxorz.html">Bloxorz</a>
-<a class="card" href="games/blumgi-racers.html">Blumgi Racers</a>
-<a class="card" href="games/boxing-random.htm">Boxing Random</a>
-<a class="card" href="games/breaking-the-bank.html">Breaking The Bank</a>
-<a class="card" href="games/bubble-shooter.html">Bubble Shooter</a>
-<a class="card" href="games/candy-crush.html">Candy Crush</a>
-<a class="card" href="games/chess.html">Chess</a>
-<a class="card" href="games/choppy-orc.html">Choppy Orc</a>
-<a class="card" href="games/circloO.html">CircloO</a>
-<a class="card" href="games/clash-of-vikings.html">Clash Of Vikings</a>
-<a class="card" href="games/cookie-clicker.htm">Cookie Clicker</a>
-<a class="card" href="games/dadish.html">Dadish</a>
-<a class="card" href="games/dadish-2.html">Dadish 2</a>
-<a class="card" href="games/dadish-3.html">Dadish 3</a>
-<a class="card" href="games/death-run-3D.html">Death Run 3D</a>
-<a class="card" href="games/doodle-jump.html">Doodle Jump</a>
-<a class="card" href="games/dreadhead-parkour.htm">Dreadhead Parkour</a>
-<a class="card" href="games/drive-mad.htm">Drive Mad</a>
-<a class="card" href="games/duck-life.html">Duck Life</a>
-<a class="card" href="games/duck-life-2.html">Duck Life 2</a>
-<a class="card" href="games/ducklings-io.html">Ducklings Io</a>
-<a class="card" href="games/eaglercraft-1-12-2-wasm.html">Eaglercraft 1.12.2 (WASM)</a>
-<a class="card" href="games/eaglercraft-26-2-zeus-skins.html">Eaglercraft 26.2 (Zeus Skins)</a>
-<a class="card" href="games/earn-to-die.html">Earn To Die</a>
-<a class="card" href="games/elastic-face.htm">Elastic Face</a>
-<a class="card" href="games/evil-glitch.html">Evil Glitch</a>
-<a class="card" href="games/fancy-pants-adventure.html">Fancy Pants Adventure</a>
-<a class="card" href="games/fireboy-and-watergirl.html">Fireboy And Watergirl</a>
-<a class="card" href="games/fireboy-and-watergirl-2.html">Fireboy And Watergirl 2</a>
-<a class="card" href="games/fireboy-and-watergirl-3.html">Fireboy And Watergirl 3</a>
-<a class="card" href="games/fireboy-and-watergirl-4.html">Fireboy And Watergirl 4</a>
-<a class="card" href="games/flappy-bird.html">Flappy Bird</a>
-<a class="card" href="games/flood-runner-2.html">Flood Runner 2</a>
-<a class="card" href="games/flood-runner-3.html">Flood Runner 3</a>
-<a class="card" href="games/free-rider-3.html">Free Rider 3</a>
-<a class="card" href="games/fruit-ninja.html">Fruit Ninja</a>
-<a class="card" href="games/funny-battle.html">Funny Battle</a>
-<a class="card" href="games/geometry-dash.html">Geometry Dash</a>
-<a class="card" href="games/google-baseball.html">Google Baseball</a>
-<a class="card" href="games/happy-wheels.html">Happy Wheels</a>
-<a class="card" href="games/helix-jump.html">Helix Jump</a>
-<a class="card" href="games/hill-climb-racing-lite.html">Hill Climb Racing Lite</a>
-<a class="card" href="games/idle-breakout.html">Idle Breakout</a>
-<a class="card" href="games/Indev.html">Indev</a>
-<a class="card" href="games/iron-snout.html">Iron Snout</a>
-<a class="card" href="games/johnny-trigger.html">Johnny Trigger</a>
-<a class="card" href="games/jumping-shell.html">Jumping Shell</a>
-<a class="card" href="games/karate-bros.html">Karate Bros</a>
-<a class="card" href="games/learn-to-fly.html">Learn To Fly</a>
-<a class="card" href="games/learn-to-fly-idle.html">Learn To Fly Idle</a>
-<a class="card" href="games/level-devil.html">Level Devil</a>
-<a class="card" href="games/merge-round-racers.html">Merge Round Racers</a>
-<a class="card" href="games/minesweeper.html">Minesweeper</a>
-<a class="card" href="games/monster-tracks.html">Monster Tracks</a>
-<a class="card" href="games/moto-x3m.htm">Moto X3m</a>
-<a class="card" href="games/moto-x3m-2.html">Moto X3m 2</a>
-<a class="card" href="games/moto-x3m-3.html">Moto X3m 3</a>
-<a class="card" href="games/opposite-day.html">Opposite Day</a>
-<a class="card" href="games/ovo-2.html">Ovo 2</a>
-<a class="card" href="games/pac-man.html">Pac Man</a>
-<a class="card" href="games/papas-burgeria.html">Papas Burgeria</a>
-<a class="card" href="games/papas-pizzeria.html">Papas Pizzeria</a>
-<a class="card" href="games/parking-fury.html">Parking Fury</a>
-<a class="card" href="games/parking-fury-2.html">Parking Fury 2</a>
-<a class="card" href="games/parking-fury-3.html">Parking Fury 3</a>
-<a class="card" href="games/Paul%20Clicker.html">Paul Clicker</a>
-<a class="card" href="games/picos-school.html">Picos School</a>
-<a class="card" href="games/ping-pong-chaos.html">Ping Pong Chaos</a>
-<a class="card" href="games/pixel-speedrun.html">Pixel Speedrun</a>
-<a class="card" href="games/plonky.html">Plonky</a>
-<a class="card" href="games/polytrack.html">Polytrack</a>
-<a class="card" href="games/poor-bunny.html">Poor Bunny</a>
-<a class="card" href="games/ragdoll-archers.htm">Ragdoll Archers</a>
-<a class="card" href="games/retro-bowl.html">Retro Bowl</a>
-<a class="card" href="games/retro-ping-pong.html">Retro Ping Pong</a>
-<a class="card" href="games/riddle-school.html">Riddle School</a>
-<a class="card" href="games/riddle-school-2.html">Riddle School 2</a>
-<a class="card" href="games/run.html">Run</a>
-<a class="card" href="games/run-2.html">Run 2</a>
-<a class="card" href="games/sand-game.html">Sand Game</a>
-<a class="card" href="games/slope-2-player.html">Slope 2 Player</a>
-<a class="card" href="games/sm-64.html">Sm 64</a>
-<a class="card" href="games/soccer-bros.html">Soccer Bros</a>
-<a class="card" href="games/soccer-random.htm">Soccer Random</a>
-<a class="card" href="games/space-is-key.html">Space Is Key</a>
-<a class="card" href="games/space-is-key-2.html">Space Is Key 2</a>
-<a class="card" href="games/spacebar-clicker.html">Spacebar Clicker</a>
-<a class="card" href="games/stack.html">Stack</a>
-<a class="card" href="games/stacktris.html">Stacktris</a>
-<a class="card" href="games/state-io.html">State Io</a>
-<a class="card" href="games/stick-archers-battle.html">Stick Archers Battle</a>
-<a class="card" href="games/stick-fighter.html">Stick Fighter</a>
-<a class="card" href="games/stick-merge.html">Stick Merge</a>
-<a class="card" href="games/stickman-hook.html">Stickman Hook</a>
-<a class="card" href="games/territorial-io.html">Territorial Io</a>
-<a class="card" href="games/this-is-the-only-level.html">This Is The Only Level</a>
-<a class="card" href="games/this-is-the-only-level-too.html">This Is The Only Level Too</a>
-<a class="card" href="games/trap-the-cat.html">Trap The Cat</a>
-<a class="card" href="games/trivia-crack.html">Trivia Crack</a>
-<a class="card" href="games/unicycle-hero.html">Unicycle Hero</a>
-<a class="card" href="games/vex-x3m.html">Vex X3m</a>
-<a class="card" href="games/vex-x3m-2.html">Vex X3m 2</a>
-<a class="card" href="games/volley-random.html">Volley Random</a>
-<a class="card" href="games/we-become-what-we-behold.html">We Become What We Behold</a>
-<a class="card" href="games/wheelie-bike.html">Wheelie Bike</a>
-<a class="card" href="games/wordle-unlimited.html">Wordle Unlimited</a>
-<a class="card" href="games/worlds-hardest-game.html">Worlds Hardest Game</a>
-<a class="card" href="games/worlds-hardest-game-2.html">Worlds Hardest Game 2</a>
-<a class="card" href="games/worlds-hardest-game-3.html">Worlds Hardest Game 3</a>
-<a class="card" href="games/wrestle-bros.html">Wrestle Bros</a>
-<a class="card" href="games/zombie-rush.html">Zombie Rush</a>
+
+<header class="top" id="top">
+ <a class="logo" href="./" aria-label="GN home"><i>gn</i>GN Games</a>
+ <nav class="nav" aria-label="Site">
+  <a href="chat.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="t">Chat</span></a>
+  <a href="browser.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="t">Browser</span></a>
+  <button id="logBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="t">What's new</span><span class="dot" id="dot" hidden></span></button>
+ </nav>
+</header>
+
+<section class="hero">
+ <div>
+  <h1>Pick a game.<span id="sub">Every game from GN.SS, GN.SCI and GN.SP, together on one shelf.</span></h1>
+  <div class="find">
+   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games"></label>
+   <button class="btn" id="rand" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Surprise me</button>
+  </div>
+ </div>
+ <a class="feature game" id="feature" href="games/Paul%20Clicker.html" data-key="ss/Paul Clicker.html">
+  <div class="cart"><div class="label"><div class="glyph">PC</div><div class="name"><span>Paul Clicker</span></div></div></div>
+  <p>Our own game. Live leaderboard and chat with everyone playing.</p>
+ </a>
+</section>
+
+<main class="wrap">
+ <section class="row" id="recentRow" hidden>
+  <div class="rowhead"><h2>Keep playing</h2><button type="button" id="clearRecent">Clear</button></div>
+  <div class="strip" id="recent"></div>
+ </section>
+ <section class="row" id="favRow" hidden>
+  <div class="rowhead"><h2>Your favorites</h2><small id="favN"></small></div>
+  <div class="strip" id="favs"></div>
+ </section>
+ <section class="row" id="all">
+  <div class="rowhead"><h2 id="allT">All games</h2><small id="n"></small></div>
+  <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  <div class="grid" id="grid"></div>
+ </section>
 </main>
-<dialog id="more" aria-labelledby="moreT"><div class="dh"><h2 id="moreT">More Games</h2><button id="moreX" type="button" aria-label="Close">&times;</button></div><div class="sites"><a href="https://gme-io.github.io/gn.sci/">GN.SCI Games<small>46 more games</small></a><a href="https://gme-io.github.io/gn.sp/">GN.SP Games<small>45 more games</small></a></div></dialog>
-<dialog id="log" aria-labelledby="logT"><div class="dh"><h2 id="logT">Changelog</h2><button id="logX" type="button" aria-label="Close">&times;</button></div><div class="db" id="logBody"></div></dialog>
+<footer>Star a game to keep it in Your favorites. Favorites and recently played save in this browser.</footer>
+
+<div id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+ <div class="pbar">
+  <button class="pbtn" id="pBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="t">Games</span></button>
+  <h3 id="pTitle"></h3>
+  <button class="pbtn" id="pFav" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span class="t">Favorite</span></button>
+  <button class="pbtn" id="pFull" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Full screen</span></button>
+  <a class="pbtn" id="pNew" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="t">New tab</span></a>
+ </div>
+ <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe>
+</div>
+
+<dialog id="log" aria-labelledby="logT"><div class="dh"><h2 id="logT">What's new</h2><button id="logX" type="button" aria-label="Close">&times;</button></div><div class="db" id="logBody"></div></dialog>
+
+<template id="tileT"><div class="tile"><a class="game"><div class="cart"><div class="label"><div class="glyph"></div><div class="name"><span></span></div></div></div></a><button class="star" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button><p class="meta"></p></div></template>
+
+<script src="games.js"></script>
 <script>
+// ---------- What's new ----------
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
+ {date:"2026-12-14",items:[
+  "New look for the whole site",
+  "All 220 games from GN.SS, GN.SCI and GN.SP are now on this one page, so you don't need More Games anymore",
+  "Games are sorted into categories: tap one under All games to filter",
+  "Star a game to save it to Your favorites, and your recent games show up under Keep playing",
+  "Games now open right on the page, with Full screen and New tab buttons at the top",
+  "Surprise me picks a random game"
+ ]},
  {date:"2026-12-11",items:[
   "Browser now loads sites through a proxy, so many more sites work (the first load can take about a minute)",
   "Added Browser: open websites in tabs right inside the site (some big sites block this, so use Open in new tab for those)"
@@ -221,22 +260,95 @@ const CHANGELOG=[
   "Launched the site with a searchable home page and 132 games that passed a load test"
  ]}
 ];
-const q=document.getElementById("q"),n=document.getElementById("n"),cs=[...document.querySelectorAll(".card")];
-function f(){const v=q.value.trim().toLowerCase();let c=0;cs.forEach(e=>{const s=e.textContent.toLowerCase().includes(v);e.style.display=s?"":"none";if(s)c++});n.textContent=c+" games"}
-q.addEventListener("input",f);f();
-const more=document.getElementById("more");
-document.getElementById("moreBtn").onclick=()=>more.showModal();
-document.getElementById("moreX").onclick=()=>more.close();
-more.addEventListener("click",e=>{if(e.target===more)more.close()});
-const dlg=document.getElementById("log"),dot=document.getElementById("dot"),KEY="gnss-changelog-seen";
+
+// ---------- games ----------
+const COLORS={"Platformer":"#7ee0a4","Puzzle & brain":"#8fb8ff","Racing & driving":"#ff9a5c","Strategy":"#c9a2ff","Action & shooters":"#ff6f8e","Sports":"#5fd6e8","Idle & clicker":"#ffcf3d","Cooking & shops":"#ffb3d1","Minecraft":"#a6d96a","Horror":"#b5a7a0"};
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const games=GAMES.map(([t,f,s,c])=>({t,f,s,c,key:s+"/"+f,url:SHELVES[s]+encodeURIComponent(f),q:(t+" "+c).toLowerCase()}))
+ .sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true,sensitivity:"base"}));
+const byKey=new Map(games.map(g=>[g.key,g]));
+let favs=new Set(store.get("gn-favs",[]).filter(k=>byKey.has(k)));
+let recent=store.get("gn-recent",[]).filter(k=>byKey.has(k));
+let cat="All";
+
+function glyph(t){
+ if(/^1 on 1/i.test(t))return "1v1";
+ if(/^\d/.test(t))return t.split(" ")[0].slice(0,4);
+ const w=t.replace(/[^A-Za-z0-9 .]/g,"").split(" ").filter(x=>x&&!/^(the|and|of|vs\.?|to|a)$/i.test(x));
+ const num=w.length>1&&/^\d+(\.\d+)*$/.test(w[w.length-1])?w.pop():"";
+ return num?(w[0][0]+num).slice(0,4):(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2));
+}
+function tile(g,showCat=true){
+ const n=$("#tileT").content.firstElementChild.cloneNode(true),a=n.querySelector(".game"),s=n.querySelector(".star");
+ a.href=g.url;a.dataset.key=g.key;a.style.setProperty("--c",COLORS[g.c]);
+ a.querySelector(".glyph").textContent=glyph(g.t);a.querySelector(".name span").textContent=g.t;
+ n.querySelector(".meta").textContent=showCat?g.c:"";
+ s.dataset.key=g.key;s.setAttribute("aria-label","Favorite "+g.t);s.setAttribute("aria-pressed",favs.has(g.key));
+ return n;
+}
+function renderChips(){
+ const cats=["All",...Object.keys(COLORS).sort((a,b)=>games.filter(g=>g.c===b).length-games.filter(g=>g.c===a).length)];
+ $("#chips").replaceChildren(...cats.map(c=>{const b=document.createElement("button");b.className="chip";b.type="button";b.setAttribute("aria-pressed",c===cat);
+  if(c!=="All")b.style.setProperty("--c",COLORS[c]);b.innerHTML=(c==="All"?"":"<i></i>");b.append(c);b.onclick=()=>{cat=c;renderChips();renderGrid()};return b}));
+}
+function renderGrid(){
+ const v=$("#q").value.trim().toLowerCase();
+ const list=games.filter(g=>(cat==="All"||g.c===cat)&&(!v||v.split(/\s+/).every(w=>g.q.includes(w))));
+ const grid=$("#grid");
+ if(!list.length){grid.innerHTML='<p class="empty"><b>No games match “'+v.replace(/[<&]/g,"")+'”.</b>Try a shorter word, or pick All above.</p>';}
+ else grid.replaceChildren(...list.map(g=>tile(g,cat==="All")));
+ $("#allT").textContent=v?"Results":cat==="All"?"All games":cat;
+ $("#n").textContent=list.length+(list.length===1?" game":" games");
+}
+function renderRows(){
+ $("#recentRow").hidden=!recent.length;$("#recent").replaceChildren(...recent.map(k=>tile(byKey.get(k))));
+ const f=games.filter(g=>favs.has(g.key));
+ $("#favRow").hidden=!f.length;$("#favs").replaceChildren(...f.map(g=>tile(g)));$("#favN").textContent=f.length+(f.length===1?" game":" games");
+}
+function toggleFav(k){favs.has(k)?favs.delete(k):favs.add(k);store.set("gn-favs",[...favs]);
+ document.querySelectorAll('.star[data-key="'+CSS.escape(k)+'"]').forEach(s=>s.setAttribute("aria-pressed",favs.has(k)));
+ if(cur&&cur.key===k)$("#pFav").setAttribute("aria-pressed",favs.has(k));renderRows();}
+
+// ---------- player ----------
+let cur=null;
+function play(g,push=true){
+ cur=g;recent=[g.key,...recent.filter(k=>k!==g.key)].slice(0,12);store.set("gn-recent",recent);
+ $("#pTitle").textContent=g.t;$("#pNew").href=g.url;$("#pFav").setAttribute("aria-pressed",favs.has(g.key));
+ $("#frame").src=g.url;$("#player").classList.add("open");document.body.style.overflow="hidden";
+ if(push)history.pushState({play:g.key},"","#play="+encodeURIComponent(g.key));
+ setTimeout(()=>$("#frame").focus(),300);
+}
+function close(){if(!cur)return;cur=null;$("#player").classList.remove("open");$("#frame").src="about:blank";document.body.style.overflow="";
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderRows();}
+document.addEventListener("click",e=>{
+ const s=e.target.closest(".star");if(s){e.preventDefault();toggleFav(s.dataset.key);return}
+ const a=e.target.closest("a.game");
+ if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){const g=byKey.get(a.dataset.key);if(g){e.preventDefault();play(g)}}
+});
+$("#pBack").onclick=()=>history.state&&history.state.play?history.back():close();
+$("#pFav").onclick=()=>cur&&toggleFav(cur.key);
+$("#pFull").onclick=()=>{const f=$("#frame");(f.requestFullscreen||f.webkitRequestFullscreen||(()=>{})).call(f)};
+addEventListener("popstate",()=>{const k=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");k&&byKey.has(k)?play(byKey.get(k),false):close()});
+$("#rand").onclick=()=>{const pool=games.filter(g=>cat==="All"||g.c===cat);play(pool[Math.floor(Math.random()*pool.length)])};
+$("#clearRecent").onclick=()=>{recent=[];store.set("gn-recent",[]);renderRows()};
+$("#q").addEventListener("input",renderGrid);
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("#q")&&!cur&&!$("#log").open){e.preventDefault();$("#q").focus()}});
+addEventListener("scroll",()=>$("#top").classList.toggle("scrolled",scrollY>8),{passive:true});
+
+$("#q").placeholder="Search "+games.length+" games";
+renderChips();renderGrid();renderRows();
+{const k=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");if(k&&byKey.has(k)){history.replaceState(null,"",location.pathname);history.pushState({play:k},"","#play="+encodeURIComponent(k));play(byKey.get(k),false)}}
+
+// ---------- What's new popup ----------
+const dlg=$("#log"),dot=$("#dot"),KEY="gnss-changelog-seen";
 const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
-document.getElementById("logBody").innerHTML=CHANGELOG.map(e=>"<h3>"+fmt(e.date).toUpperCase()+"</h3><ul>"+e.items.map(i=>"<li>"+i.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>").join("")+"</ul>").join("");
+$("#logBody").innerHTML=CHANGELOG.map(e=>"<h3>"+fmt(e.date)+"</h3><ul>"+e.items.map(i=>"<li>"+i.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</li>").join("")+"</ul>").join("");
 const newest=CHANGELOG[0].date+"#"+CHANGELOG[0].items.length;
 function seen(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function markSeen(){try{localStorage.setItem(KEY,newest)}catch(e){}dot.hidden=true}
 function openLog(){if(!dlg.open)dlg.showModal();markSeen()}
-document.getElementById("logBtn").onclick=openLog;
-document.getElementById("logX").onclick=()=>dlg.close();
+$("#logBtn").onclick=openLog;$("#logX").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
-if(seen()!==newest){dot.hidden=false;openLog()}
+if(seen()!==newest&&!cur){dot.hidden=false;openLog()}
 </script></body></html>
