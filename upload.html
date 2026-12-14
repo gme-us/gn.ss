@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox</title>
+<link rel="icon" type="image/svg+xml" href="favicon.ico">
+<meta name="theme-color" content="#160f2a">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#160f2a;--panel:#211839;--shell:#2d2250;--line:#3b2f63;--ink:#f5f0ff;--mute:#a99dcb;--marquee:#ffcf3d;--bad:#ff6f8e;--good:#7ee0a4;--r:14px;--font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(1200px 500px at 85% -10%,#3a1f6b 0,transparent 60%);background-repeat:no-repeat;min-height:100vh}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marquee);outline-offset:2px;border-radius:8px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 20px;max-width:1000px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--marquee);color:var(--night);font-style:normal;font-size:16px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.who{color:var(--mute);font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:10px 20px 80px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1;letter-spacing:-.04em;margin:24px 0 8px}
+.lead{color:var(--mute);margin:0 0 28px;max-width:60ch}
+h2{font-size:22px;letter-spacing:-.02em;margin:40px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:15px;color:var(--mute);font-weight:400}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+label.f{display:block;font-weight:600;font-size:14px;margin:0 0 6px;color:var(--mute)}
+.in,select{height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--night);width:100%}
+.in:focus,select:focus{outline:none;border-color:var(--marquee)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--shell);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn.main{background:var(--marquee);border-color:var(--marquee);color:var(--night)}
+.btn.main:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.danger{color:var(--bad)}
+.err{color:var(--bad);min-height:24px;margin:10px 0 0;font-size:15px}
+.login{display:grid;grid-template-columns:1.4fr .6fr 1.4fr auto;gap:12px;align-items:end}
+.hidden{display:none!important}
+
+.meter{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--night);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--good);border-radius:99px;transition:width .4s}
+.meter small{color:var(--mute);white-space:nowrap}
+
+.drop{display:grid;place-items:center;text-align:center;gap:6px;padding:38px 20px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--marquee);background:rgba(255,207,61,.05)}
+.drop b{font-size:19px}.drop span{color:var(--mute);font-size:15px}
+.drop svg{width:34px;height:34px;color:var(--marquee)}
+
+.q{display:grid;gap:10px;margin-top:16px}
+.qi{display:grid;grid-template-columns:1fr 200px 80px 120px;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--night);border:1px solid var(--line)}
+.qi .sz{color:var(--mute);font-size:14px;text-align:right}
+.qi .st{font-size:14px;color:var(--mute);min-width:84px;text-align:right}
+.qi.ok .st{color:var(--good)}.qi.bad .st{color:var(--bad)}
+.qi .fn{grid-column:1/-1;font-size:13px;color:var(--mute);margin:-4px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qactions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:1fr 190px 76px auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.li.off{opacity:.6}
+.li .acts{display:flex;gap:6px}
+.li .sz{color:var(--mute);font-size:14px;text-align:right}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mute);margin-left:6px}
+.empty{color:var(--mute);padding:20px 0}
+.search{max-width:320px;margin-left:auto;height:38px;font-size:15px;font-weight:400}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--night);font-weight:600;padding:10px 18px;border-radius:12px;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:760px){
+ .login{grid-template-columns:1fr 90px}.login .pw{grid-column:1/-1}.login .btn{grid-column:1/-1}
+ .qi,.li{grid-template-columns:1fr 1fr}.qi .sz,.li .sz{text-align:left}
+ .li .acts{grid-column:1/-1;justify-content:flex-end}
+ h2{flex-wrap:wrap}.search{max-width:none;margin-left:0}
+}
+</style></head><body>
+<header class="top"><a class="logo" href="./"><i>gn</i>GN Games</a><span class="who" id="who"></span><button class="btn sm hidden" id="out" type="button">Sign out</button></header>
+<main>
+ <h1>Upload games</h1>
+ <p class="lead">Games you upload here go into Supabase storage instead of GitHub, and show up on the homepage for everyone within a few seconds. Only admin accounts can upload.</p>
+
+ <section id="signin" class="card hidden">
+  <form class="login" id="login">
+   <div><label class="f" for="first">First name</label><input class="in" id="first" autocomplete="given-name" required></div>
+   <div><label class="f" for="last">Last initial</label><input class="in" id="last" maxlength="1" required></div>
+   <div class="pw"><label class="f" for="pass">Password</label><input class="in" id="pass" type="password" autocomplete="current-password" required></div>
+   <button class="btn main" id="go">Sign in</button>
+  </form>
+  <p class="err" id="loginErr">Use the same name and password as Chat.</p>
+ </section>
+
+ <section id="notadmin" class="card hidden">
+  <b>This account isn't an admin.</b>
+  <p class="lead" style="margin:6px 0 0">In Supabase, open SQL Editor and run this line (it's also at the bottom of games-setup.sql):<br><code id="adminSql" style="color:var(--marquee)"></code></p>
+ </section>
+
+ <section id="setupMsg" class="card hidden">
+  <b>Uploads aren't set up yet.</b>
+  <p class="lead" style="margin:6px 0 0">In Supabase, open SQL Editor &gt; New query, paste all of <code>games-setup.sql</code> from the site's GitHub repo, and click Run. Then reload this page.</p>
+ </section>
+
+ <div id="app" class="hidden">
+  <div class="meter"><div class="bar"><i id="barI"></i></div><small id="meterT"></small></div>
+
+  <label class="drop" id="drop" for="pick">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+   <b>Drop .html game files here</b>
+   <span>or click to pick them. Up to 50 MB each. Pick lots at once if you want.</span>
+  </label>
+  <input type="file" id="pick" accept=".html,.htm,text/html" multiple hidden>
+
+  <div class="q" id="queue"></div>
+  <div class="qactions hidden" id="qa">
+   <button class="btn" id="clearQ" type="button">Clear list</button>
+   <button class="btn main" id="upAll" type="button">Upload all</button>
+  </div>
+
+  <h2>Uploaded games <small id="count"></small><input class="in search" id="find" type="search" placeholder="Find a game"></h2>
+  <div class="list" id="list"></div>
+ </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="games.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const EMAIL_DOMAIN = "gme-io.github.io";   // same as chat.html
+const LIMIT = 50 * 1024 * 1024;            // biggest file the free plan allows
+const STORAGE = 1024 * 1024 * 1024;        // free plan storage
+const $ = id => document.getElementById(id);
+const show = (el, on) => el.classList.toggle("hidden", !on);
+const mb = b => b >= 1e9 ? (b / 1073741824).toFixed(2) + " GB" : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), 2600); };
+const sb = supabase.createClient(CLOUD.url, CLOUD.key);
+let games = [], me = null;
+
+function catSelect(val) {
+  const s = document.createElement("select");
+  CATEGORIES.forEach(c => s.add(new Option(c, c, false, c === val)));
+  return s;
+}
+function niceTitle(name) {
+  return name.replace(/\.html?$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()
+    .replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\bIo\b/g, "io").replace(/\b(Td|3d|2d)\b/gi, m => m.toUpperCase()) || "Untitled";
+}
+const slug = t => (t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "game") + "-" + Math.random().toString(36).slice(2, 6);
+// Words in titles that would match a game already on the site.
+const known = new Set([...GAMES.map(g => g[0].toLowerCase())]);
+
+// ---------- sign in ----------
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { show($("signin"), true); show($("app"), false); show($("out"), false); $("who").textContent = ""; return; }
+  show($("signin"), false); show($("out"), true);
+  const { data: p } = await sb.from("profiles").select("username,is_admin").eq("id", session.user.id).single();
+  me = p; $("who").textContent = p ? p.username : "";
+  if (!p || !p.is_admin) {
+    $("adminSql").textContent = `update public.profiles set is_admin = true where username = '${p ? p.username : "Your N."}';`;
+    show($("notadmin"), true); return;
+  }
+  show($("notadmin"), false);
+  await load();
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  let first = $("first").value.trim(), last = $("last").value.trim().toUpperCase();
+  if (!/^[A-Za-z]{2,15}$/.test(first) || !/^[A-Z]$/.test(last)) return $("loginErr").textContent = "Use your Chat name: first name and last initial.";
+  first = first[0].toUpperCase() + first.slice(1);
+  $("go").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: (first + "." + last).toLowerCase() + "@" + EMAIL_DOMAIN, password: $("pass").value });
+  $("go").disabled = false;
+  if (error) return $("loginErr").textContent = /invalid/i.test(error.message) ? "Wrong name or password." : error.message;
+  $("pass").value = ""; start();
+};
+$("out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ---------- list ----------
+async function load() {
+  const { data, error } = await sb.from("games").select("*").order("title");
+  if (error) { show($("setupMsg"), /does not exist|schema cache/i.test(error.message)); if (!/does not exist|schema cache/i.test(error.message)) toast(error.message); return; }
+  show($("setupMsg"), false); show($("app"), true);
+  games = data; renderList(); meter();
+}
+function meter() {
+  const used = games.reduce((a, g) => a + (g.size || 0), 0) + pending().reduce((a, q) => a + q.file.size, 0);
+  $("barI").style.width = Math.min(100, used / STORAGE * 100) + "%";
+  $("barI").style.background = used > STORAGE * .9 ? "var(--bad)" : used > STORAGE * .7 ? "var(--marquee)" : "var(--good)";
+  $("meterT").textContent = mb(used) + " of 1 GB free storage used";
+}
+const fileUrl = path => CLOUD.url + "/storage/v1/object/public/games/" + path.split("/").map(encodeURIComponent).join("/");
+function renderList() {
+  const v = $("find").value.trim().toLowerCase();
+  const list = games.filter(g => !v || g.title.toLowerCase().includes(v));
+  $("count").textContent = games.length + (games.length === 1 ? " game" : " games");
+  if (!games.length) { $("list").innerHTML = '<p class="empty">Nothing uploaded yet. Drop a game file above to start.</p>'; return; }
+  $("list").replaceChildren(...list.map(g => {
+    const row = document.createElement("div"); row.className = "li" + (g.published ? "" : " off");
+    const t = document.createElement("input"); t.className = "in"; t.value = g.title; t.setAttribute("aria-label", "Title");
+    const c = catSelect(g.category); c.className = "in"; c.setAttribute("aria-label", "Category");
+    const sz = document.createElement("span"); sz.className = "sz"; sz.textContent = mb(g.size);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const save = async () => {
+      const title = t.value.trim(); if (!title) return toast("Give it a title.");
+      if (title === g.title && c.value === g.category) return;
+      const { error } = await sb.from("games").update({ title, category: c.value }).eq("id", g.id);
+      if (error) return toast(error.message);
+      g.title = title; g.category = c.value; toast("Saved");
+    };
+    t.onchange = save; c.onchange = save;
+    const play = document.createElement("a"); play.className = "btn sm"; play.textContent = "Play"; play.href = "./#play=" + encodeURIComponent("cloud/" + g.path); play.target = "_blank";
+    const hide = document.createElement("button"); hide.className = "btn sm"; hide.type = "button"; hide.textContent = g.published ? "Hide" : "Show";
+    hide.onclick = async () => {
+      const { error } = await sb.from("games").update({ published: !g.published }).eq("id", g.id);
+      if (error) return toast(error.message);
+      g.published = !g.published; renderList(); toast(g.published ? "Showing on the homepage" : "Hidden from the homepage");
+    };
+    const del = document.createElement("button"); del.className = "btn sm danger"; del.type = "button"; del.textContent = "Delete";
+    del.onclick = async () => {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "Sure?"; setTimeout(() => { delete del.dataset.sure; del.textContent = "Delete"; }, 3000); return; }
+      del.disabled = true;
+      const folder = g.path.split("/")[0];
+      const { data: files } = await sb.storage.from("games").list(folder);
+      await sb.storage.from("games").remove([...new Set((files || []).map(f => folder + "/" + f.name).concat(g.path))]);
+      const { error } = await sb.from("games").delete().eq("id", g.id);
+      if (error) { del.disabled = false; return toast(error.message); }
+      games = games.filter(x => x !== g); renderList(); meter(); toast("Deleted " + g.title);
+    };
+    acts.append(play, hide, del);
+    if (!g.published) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Hidden"; sz.append(tg); }
+    row.append(t, c, sz, acts); return row;
+  }));
+  if (!list.length) $("list").innerHTML = '<p class="empty">No uploaded game matches that.</p>';
+}
+$("find").oninput = renderList;
+
+// ---------- queue + upload ----------
+let queue = [];
+const pending = () => queue.filter(q => !q.done && !q.tooBig);
+function addFiles(files) {
+  for (const file of files) {
+    if (!/\.html?$/i.test(file.name)) { toast(file.name + " isn't an .html file"); continue; }
+    const title = niceTitle(file.name);
+    queue.push({ file, title, category: "Other", tooBig: file.size > LIMIT, dupe: known.has(title.toLowerCase()) || games.some(g => g.title.toLowerCase() === title.toLowerCase()) });
+  }
+  renderQueue(); meter();
+}
+function renderQueue() {
+  show($("qa"), queue.length > 0);
+  $("upAll").disabled = !pending().length;
+  $("queue").replaceChildren(...queue.map(q => {
+    const row = document.createElement("div"); row.className = "qi" + (q.done ? " ok" : q.tooBig || q.err ? " bad" : "");
+    const t = document.createElement("input"); t.className = "in"; t.value = q.title; t.setAttribute("aria-label", "Title"); t.oninput = () => q.title = t.value; t.disabled = q.done;
+    const c = catSelect(q.category); c.className = "in"; c.onchange = () => q.category = c.value; c.disabled = q.done; c.setAttribute("aria-label", "Category");
+    const sz = document.createElement("span"); sz.className = "sz"; sz.textContent = mb(q.file.size);
+    const st = document.createElement("span"); st.className = "st";
+    st.textContent = q.done ? "Uploaded" : q.busy ? "Uploading…" : q.tooBig ? "Over 50 MB" : q.err ? "Failed" : q.dupe ? "Already on site?" : "Ready";
+    const fn = document.createElement("span"); fn.className = "fn"; fn.textContent = q.err ? q.err : q.file.name;
+    row.append(t, c, sz, st, fn); return row;
+  }));
+}
+$("pick").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+const dz = $("drop");
+["dragenter", "dragover"].forEach(ev => addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => addEventListener(ev, e => { e.preventDefault(); if (ev === "drop" || !e.relatedTarget) dz.classList.remove("over"); }));
+addEventListener("drop", e => { if (!$("app").classList.contains("hidden")) addFiles(e.dataTransfer.files); });
+$("clearQ").onclick = () => { queue = queue.filter(q => q.busy); renderQueue(); meter(); };
+$("upAll").onclick = async () => {
+  $("upAll").disabled = true;
+  let ok = 0;
+  for (const q of pending()) {
+    const title = q.title.trim() || "Untitled";
+    q.busy = true; q.err = ""; renderQueue();
+    const path = slug(title) + "/index.html";
+    const up = await sb.storage.from("games").upload(path, q.file, { contentType: "text/html", upsert: false });
+    if (up.error) { q.busy = false; q.err = up.error.message; renderQueue(); continue; }
+    const { data, error } = await sb.from("games").insert({ title, category: q.category, path, size: q.file.size }).select().single();
+    q.busy = false;
+    if (error) { await sb.storage.from("games").remove([path]); q.err = error.message; renderQueue(); continue; }
+    q.done = true; ok++; games.push(data); games.sort((a, b) => a.title.localeCompare(b.title));
+    renderQueue(); renderList(); meter();
+  }
+  toast(ok ? `Uploaded ${ok} game${ok === 1 ? "" : "s"}` : "Nothing uploaded");
+};
+
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") start(); });
+start();
+</script>
+</body></html>

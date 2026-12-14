@@ -3,6 +3,13 @@
 // A shelf is one GitHub repo. Each repo can hold about 1 GB, so when a shelf is full,
 // make a new repo (for example gn.sx) with a games/ folder, turn on GitHub Pages,
 // and add it to SHELVES below.
+// Games uploaded on upload.html live in Supabase (same project as Chat) and are
+// added to the homepage automatically. These two values are public by design.
+window.CLOUD = {
+ url: "https://mqnxzrnirpcdnfdygqfh.supabase.co",
+ key: "sb_publishable_L0gQE6aWeNtUSg-06m--fg_V6l5sh3A"
+};
+window.CATEGORIES = ["Platformer","Puzzle & brain","Racing & driving","Strategy","Action & shooters","Sports","Idle & clicker","Cooking & shops","Minecraft","Horror","Other"];
 window.SHELVES = {
  ss:  "games/",
  sci: "https://gme-us.github.io/gn.sci/games/",
