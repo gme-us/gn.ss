@@ -13,6 +13,7 @@
  --r:14px;--font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
  background-image:radial-gradient(1200px 500px at 85% -10%,#3a1f6b 0,transparent 60%),radial-gradient(900px 400px at -10% 0,#1d2a5e 0,transparent 55%);background-repeat:no-repeat}
@@ -44,9 +45,20 @@ h1 span{display:block;color:var(--mute);font-weight:400;font-size:.42em;letter-s
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 20px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
 .btn:hover{border-color:var(--mute)}
 .btn svg{width:20px;height:20px}
-.hero .feature{width:240px;text-decoration:none;display:block}
-.feature .cart{--c:var(--marquee)}
-.feature p{margin:10px 2px 0;color:var(--mute);font-size:14px}
+.hero .feature{width:240px;display:block}
+.hero .feature:empty{display:none}
+.feature .kicker{margin:0 2px 10px;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--marquee)}
+.feature .glyph{font-size:58px}
+.feature .meta{display:none}
+.feature .when{margin:10px 2px 0;color:var(--mute);font-size:14px}
+.rowhead .more{margin-left:auto;color:var(--mute);font-size:14px;padding:4px 6px;border-radius:6px;text-decoration:none}
+.rowhead .more:hover{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:28px;color:var(--mute);text-decoration:none;font-weight:600}
+.back:hover{color:var(--ink)}.back svg{width:18px;height:18px}
+.ptitle{font-size:clamp(40px,7vw,80px);margin:14px 0 0}
+.pactions{display:flex;justify-content:flex-end;margin:-8px 0 22px}
+.pactions .btn{height:42px;font-size:15px}
+.nav a.on{background:var(--panel);color:var(--ink)}
 
 /* shelves */
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
@@ -118,9 +130,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 
 @media (max-width:860px){
  .hero{grid-template-columns:1fr;gap:26px;padding-top:28px}
- .hero .feature{display:flex;gap:14px;align-items:center;width:auto}
- .feature .cart{width:110px;flex:none}
+ .hero .feature{display:grid;grid-template-columns:110px 1fr;column-gap:14px;align-items:center;width:auto}
+ .feature .kicker{grid-column:1/-1}
  .feature .glyph{font-size:34px}
+ .feature .when{margin:0}
+ .pactions{justify-content:flex-start;margin:16px 0 18px}
  .nav .t{display:none}
  .nav a,.nav button{padding:9px 10px}
 }
@@ -139,13 +153,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <header class="top" id="top">
  <a class="logo" href="./" aria-label="GN home"><i>gn</i>GN Games</a>
  <nav class="nav" aria-label="Site">
+  <a href="#played" id="playedBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="t">Jump back in</span></a>
   <a href="chat.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="t">Chat</span></a>
   <a href="browser.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="t">Browser</span></a>
   <button id="logBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="t">What's new</span><span class="dot" id="dot" hidden></span></button>
  </nav>
 </header>
 
-<section class="hero">
+<section class="hero" id="hero">
  <div>
   <h1>Pick a game.<span id="sub">Every game from GN.SS, GN.SCI, GN.SP and our uploads, together on one shelf.</span></h1>
   <div class="find">
@@ -154,15 +169,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
    <button class="btn" id="rand" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Surprise me</button>
   </div>
  </div>
- <a class="feature game" id="feature" href="games/Paul%20Clicker.html" data-key="ss/Paul Clicker.html">
-  <div class="cart"><div class="label"><div class="glyph">PC</div><div class="name"><span>Paul Clicker</span></div></div></div>
-  <p>Our own game. Live leaderboard and chat with everyone playing.</p>
- </a>
+ <div class="feature" id="feature"></div>
 </section>
 
-<main class="wrap">
+<main class="wrap" id="home">
  <section class="row" id="recentRow" hidden>
-  <div class="rowhead"><h2>Keep playing</h2><button type="button" id="clearRecent">Clear</button></div>
+  <div class="rowhead"><h2>Keep playing</h2><a class="more" href="#played">See all</a></div>
   <div class="strip" id="recent"></div>
  </section>
  <section class="row" id="favRow" hidden>
@@ -174,6 +186,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
   <div class="chips" id="chips" role="group" aria-label="Categories"></div>
   <div class="grid" id="grid"></div>
  </section>
+</main>
+<main class="wrap" id="playedView" hidden>
+ <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>All games</a>
+ <h1 class="ptitle">Jump back in<span id="pSub"></span></h1>
+ <div class="pactions"><button class="btn" type="button" id="clearPlayed">Clear history</button></div>
+ <div class="grid" id="playedGrid"></div>
 </main>
 <footer>Star a game to keep it in Your favorites. Favorites and recently played save in this browser.</footer>
 
@@ -198,6 +216,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
  {date:"2026-12-14",items:[
+  "New Jump back in page (top of the site) with every game you've played, newest first, and the last one you played is right at the top of the homepage",
   "Games can now be uploaded straight to the site (stored in Supabase instead of GitHub), so there's room for lots more games",
   "New look for the whole site",
   "All 220 games from GN.SS, GN.SCI and GN.SP are now on this one page, so you don't need More Games anymore",
@@ -215,27 +234,9 @@ const CHANGELOG=[
   "Chat notifications: click the bell to get notified about private messages and when someone says your name, even with the tab closed",
   "Chat has a Coming soon list of what's next"
  ]},
- {date:"2026-11-09",items:[
-  "Paul Clicker is back, with its button linking straight to the game"
- ]},
  {date:"2026-10-27",items:[
-  "Paul Clicker updated once more",
-  "Paul Clicker updated again",
-  "Paul Clicker update",
-  "Another Paul Clicker update",
-  "Updated Paul Clicker to the latest version",
   "Removed the macOS block (all devices can open the site again)",
-  "Paul Clicker is back to the full game",
-  "Updated Paul Clicker again (latest version)",
   "Blocked access from macOS"
- ]},
- {date:"2026-10-26",items:[
-  "Updated Paul Clicker to a new version with an online leaderboard (first name and last initial only)",
-  "Paul Clicker updated again with the latest fixes",
-  "Another Paul Clicker update"
- ]},
- {date:"2026-10-22",items:[
-  "Added the game Paul Clicker (now 129 games on the main site), with a button next to More Games"
  ]},
  {date:"2026-10-21",items:[
   "Improved <title> and favicon",
@@ -279,7 +280,8 @@ function setGames(rows){
 }
 setGames(store.get("gn-cloud",[]));
 let favs=new Set(store.get("gn-favs",[]));
-let recent=store.get("gn-recent",[]);
+// Everything this browser has played, newest first: [{k: game key, t: time}]
+let played=store.get("gn-played",null)||store.get("gn-recent",[]).map(k=>({k,t:0}));
 let cat="All";
 
 function glyph(t){
@@ -293,7 +295,7 @@ function tile(g,showCat=true){
  const n=$("#tileT").content.firstElementChild.cloneNode(true),a=n.querySelector(".game"),s=n.querySelector(".star");
  a.href=g.cloud?"#play="+encodeURIComponent(g.key):g.url;a.dataset.key=g.key;a.style.setProperty("--c",COLORS[g.c]);
  a.querySelector(".glyph").textContent=glyph(g.t);a.querySelector(".name span").textContent=g.t;
- n.querySelector(".meta").textContent=showCat?g.c:"";
+ n.querySelector(".meta").textContent=typeof showCat==="string"?showCat:showCat?g.c:"";
  s.dataset.key=g.key;s.setAttribute("aria-label","Favorite "+g.t);s.setAttribute("aria-pressed",favs.has(g.key));
  return n;
 }
@@ -312,11 +314,37 @@ function renderGrid(){
  $("#n").textContent=list.length+(list.length===1?" game":" games");
 }
 function renderRows(){
- const r=recent.filter(k=>byKey.has(k));
- $("#recentRow").hidden=!r.length;$("#recent").replaceChildren(...r.map(k=>tile(byKey.get(k))));
- const f=games.filter(g=>favs.has(g.key));
- $("#favRow").hidden=!f.length;$("#favs").replaceChildren(...f.map(g=>tile(g)));$("#favN").textContent=f.length+(f.length===1?" game":" games");
+ const p=played.filter(x=>byKey.has(x.k));
+ $("#recentRow").hidden=!p.length;$("#recent").replaceChildren(...p.slice(0,12).map(x=>tile(byKey.get(x.k))));
+ // homepage feature: the last game played, or a random pick for new visitors
+ const last=p[0],g=last?byKey.get(last.k):pick||(pick=games[Math.floor(Math.random()*games.length)]);
+ const f=$("#feature");f.replaceChildren();
+ if(g){const k=document.createElement("p"),w=document.createElement("p");k.className="kicker";w.className="when";
+  k.textContent=last?"Jump back in":"Try this one";w.textContent=last?(last.t?"Played "+ago(last.t):"Played before")+" · "+g.c:g.c;
+  f.append(k,tile(g,false),w)}
+ if(view==="played")renderPlayed();
+ const fv=games.filter(g=>favs.has(g.key));
+ $("#favRow").hidden=!f.length;$("#favs").replaceChildren(...fv.map(g=>tile(g)));$("#favN").textContent=fv.length+(fv.length===1?" game":" games");
 }
+let pick=null,view="home";
+function ago(t){const m=Math.round((Date.now()-t)/60000);
+ if(m<1)return "just now";if(m<60)return m+(m===1?" minute ago":" minutes ago");
+ const h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");
+ const d=Math.round(h/24);if(d<7)return d===1?"yesterday":d+" days ago";
+ return new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+function renderPlayed(){
+ const p=played.filter(x=>byKey.has(x.k));
+ $("#pSub").textContent=p.length?p.length+(p.length===1?" game":" games")+" you've played, newest first.":"";
+ $("#clearPlayed").hidden=!p.length;
+ if(!p.length){$("#playedGrid").innerHTML='<p class="empty"><b>Nothing here yet.</b>Games you play show up here so you can get back to them fast.</p>';return}
+ $("#playedGrid").replaceChildren(...p.map(x=>tile(byKey.get(x.k),x.t?ago(x.t):"Played before")));
+}
+function showView(v){view=v;const pl=v==="played";
+ $("#home").hidden=pl;$("#hero").hidden=pl;$("#playedView").hidden=!pl;$("#playedBtn").classList.toggle("on",pl);
+ if(pl)renderPlayed();scrollTo(0,0)}
+function goPlayed(e){e.preventDefault();if(view!=="played"){history.pushState({view:"played"},"","#played");showView("played")}}
+document.querySelectorAll('a[href="#played"]').forEach(a=>a.onclick=goPlayed);
+$("#clearPlayed").onclick=()=>{played=[];store.set("gn-played",[]);renderRows();renderPlayed()};
 function toggleFav(k){favs.has(k)?favs.delete(k):favs.add(k);store.set("gn-favs",[...favs]);
  document.querySelectorAll('.star[data-key="'+CSS.escape(k)+'"]').forEach(s=>s.setAttribute("aria-pressed",favs.has(k)));
  if(cur&&cur.key===k)$("#pFav").setAttribute("aria-pressed",favs.has(k));renderRows();}
@@ -342,7 +370,7 @@ async function playCloud(g){
  }catch(e){if(id===loadId)frameMsg("Couldn't load this game. Try again in a bit.")}
 }
 function play(g,push=true){
- cur=g;recent=[g.key,...recent.filter(k=>k!==g.key)].slice(0,12);store.set("gn-recent",recent);
+ cur=g;played=[{k:g.key,t:Date.now()},...played.filter(x=>x.k!==g.key)].slice(0,300);store.set("gn-played",played);
  $("#pTitle").textContent=g.t;$("#pFav").setAttribute("aria-pressed",favs.has(g.key));
  if(g.cloud)playCloud(g);else{loadId++;$("#pNew").href=g.url;setFrame(g.url)}
  $("#player").classList.add("open");document.body.style.overflow="hidden";
@@ -359,9 +387,9 @@ document.addEventListener("click",e=>{
 $("#pBack").onclick=()=>history.state&&history.state.play?history.back():close();
 $("#pFav").onclick=()=>cur&&toggleFav(cur.key);
 $("#pFull").onclick=()=>{const f=$("#frame");(f.requestFullscreen||f.webkitRequestFullscreen||(()=>{})).call(f)};
-addEventListener("popstate",()=>{const k=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");k&&byKey.has(k)?play(byKey.get(k),false):close()});
+addEventListener("popstate",()=>{const k=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");
+ if(k&&byKey.has(k))return play(byKey.get(k),false);close();const v=location.hash==="#played"?"played":"home";if(v!==view)showView(v)});
 $("#rand").onclick=()=>{const pool=games.filter(g=>cat==="All"||g.c===cat);play(pool[Math.floor(Math.random()*pool.length)])};
-$("#clearRecent").onclick=()=>{recent=[];store.set("gn-recent",[]);renderRows()};
 $("#q").addEventListener("input",renderGrid);
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("#q")&&!cur&&!$("#log").open){e.preventDefault();$("#q").focus()}});
 addEventListener("scroll",()=>$("#top").classList.toggle("scrolled",scrollY>8),{passive:true});
@@ -369,6 +397,7 @@ addEventListener("scroll",()=>$("#top").classList.toggle("scrolled",scrollY>8),{
 function renderAll(){$("#q").placeholder="Search "+games.length+" games";renderChips();renderGrid();renderRows()}
 let startKey=decodeURIComponent((location.hash.match(/^#play=(.+)/)||[])[1]||"");
 function openStart(){if(startKey&&byKey.has(startKey)){const k=startKey;startKey="";history.replaceState(null,"",location.pathname);history.pushState({play:k},"","#play="+encodeURIComponent(k));play(byKey.get(k),false)}}
+if(location.hash==="#played"){history.replaceState({view:"played"},"","#played");showView("played")}
 renderAll();openStart();
 // Fetch the latest uploaded games (anyone can read published ones).
 fetch(CLOUD.url+"/rest/v1/games?select=title,category,path&published=eq.true",{headers:{apikey:CLOUD.key}})

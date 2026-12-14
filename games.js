@@ -99,7 +99,6 @@ window.GAMES = [
  ["Parking Fury","parking-fury.html","ss","Racing & driving"],
  ["Parking Fury 2","parking-fury-2.html","ss","Racing & driving"],
  ["Parking Fury 3","parking-fury-3.html","ss","Racing & driving"],
- ["Paul Clicker","Paul Clicker.html","ss","Idle & clicker"],
  ["Pico's School","picos-school.html","ss","Action & shooters"],
  ["Ping Pong Chaos","ping-pong-chaos.html","ss","Sports"],
  ["Pixel Speedrun","pixel-speedrun.html","ss","Platformer"],
