@@ -11,6 +11,7 @@ window.CLOUD = {
 };
 window.CATEGORIES = ["Platformer","Puzzle & brain","Racing & driving","Strategy","Action & shooters","Sports","Idle & clicker","Cooking & shops","Minecraft","Horror","Arcade","Adventure","Other"];
 window.SHELVES = {
+ web: "https://{f}/",   // games played straight from another website (f = its domain)
  ss:  "games/",
  sci: "https://gme-us.github.io/gn.sci/games/",
  sp:  "https://gme-us.github.io/gn.sp/games/"
@@ -267,5 +268,7 @@ window.GAMES = [
  ["Island Not Found","oss/island-not-found/index.html","sp","Adventure"],
  ["Tower Climb","oss/tower-climb/index.html","sp","Platformer"],
  ["Jumping Dead","oss/jumping-dead/index.html","sp","Platformer"],
- ["Road Racer","oss/road-racer/part2/index.html","sp","Racing & driving"]
+ ["Road Racer","oss/road-racer/part2/index.html","sp","Racing & driving"],
+ // Played from its own website
+ ["Airstrafing","airstraf.ing","web","Action & shooters"]
 ];
