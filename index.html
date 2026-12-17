@@ -89,6 +89,9 @@ h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .label{height:100%;display:flex;flex-direction:column;border-radius:5px;overflow:hidden;background:var(--c)}
 .glyph{flex:1;display:grid;place-items:center;font-weight:800;font-size:44px;letter-spacing:-.05em;color:rgba(22,15,42,.82);line-height:1;
  background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%)}
+.glyph{position:relative;overflow:hidden}
+.glyph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.glyph.pic img{opacity:1}
 .name{padding:7px 9px 8px;background:rgba(14,9,28,.9);font-weight:600;font-size:14px;line-height:1.2;min-height:47px;display:flex;align-items:center}
 .name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .game:hover .cart,.game:focus-visible .cart{transform:translateY(-6px) rotate(-1.2deg);background:var(--shell-hi)}
@@ -212,10 +215,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <template id="tileT"><div class="tile"><a class="game"><div class="cart"><div class="label"><div class="glyph"></div><div class="name"><span></span></div></div></div></a><button class="star" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button><p class="meta"></p></div></template>
 
 <script src="games.js"></script>
+<script src="thumbs.js"></script>
 <script>
 // ---------- What's new ----------
 // Add new entries at the TOP of this list (newest first). The popup opens by itself once when the newest entry changes.
 const CHANGELOG=[
+ {date:"2026-12-17",items:[
+  "Every game now has a picture on the homepage (a screenshot of the game), except a few that never got past their loading screen"
+ ]},
  {date:"2026-12-14",items:[
   "Added Airstrafing (it plays from its own website, airstraf.ing)",
   "Removed the GameMonetize games",
@@ -299,7 +306,10 @@ function glyph(t){
 function tile(g,showCat=true){
  const n=$("#tileT").content.firstElementChild.cloneNode(true),a=n.querySelector(".game"),s=n.querySelector(".star");
  a.href=g.cloud?"#play="+encodeURIComponent(g.key):g.url;a.dataset.key=g.key;a.style.setProperty("--c",COLORS[g.c]);
- a.querySelector(".glyph").textContent=glyph(g.t);a.querySelector(".name span").textContent=g.t;
+ const gl=a.querySelector(".glyph");gl.textContent=glyph(g.t);a.querySelector(".name span").textContent=g.t;
+ const th=window.THUMBS&&THUMBS[g.key];
+ if(th){const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src="thumbs/"+th+".jpg";
+  im.onload=()=>gl.classList.add("pic");im.onerror=()=>im.remove();gl.append(im)}
  n.querySelector(".meta").textContent=typeof showCat==="string"?showCat:showCat?g.c:"";
  s.dataset.key=g.key;s.setAttribute("aria-label","Favorite "+g.t);s.setAttribute("aria-pressed",favs.has(g.key));
  return n;
